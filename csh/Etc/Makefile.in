@@ -1,0 +1,13 @@
+# CosmicOS CSH — Stub Makefile (directorio podado)
+# No se genera documentación/tests/etc en el build de CosmicOS
+
+srcdir = @srcdir@
+VPATH  = @srcdir@
+
+.PHONY: all install clean distclean
+
+all:
+install:
+clean:
+distclean:
+	rm -f Makefile
