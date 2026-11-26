@@ -2165,10 +2165,6 @@ zcloselockfd(int fd)
     return 0;
 }
 
-#ifdef HAVE__MKTEMP
-extern char *_mktemp(char *);
-#endif
-
 /* Get a unique filename for use as a temporary file.  If "prefix" is
  * NULL, the name is relative to $TMPPREFIX; If it is non-NULL, the
  * unique suffix includes a prefixed '.' for improved readability.  If
@@ -2189,20 +2185,10 @@ gettempname(const char *prefix, int use_heap)
     else
 	ret = bicat(unmeta(prefix), suffix);
 
-#ifdef HAVE__MKTEMP
-    /* Zsh uses mktemp() safely, so silence the warnings */
-    ret = (char *) _mktemp(ret);
-#elif HAVE_MKSTEMP && defined(DEBUG)
+    /* CSH/CosmicOS: Always use mkstemp() to avoid linker warnings about
+     * mktemp() being dangerous.  We create+close+unlink so callers that
+     * expect only a name (and use O_EXCL) still work correctly. */
     {
-	/* zsh uses mktemp() safely (all callers use O_EXCL, and one of them
-	 * uses mkfifo()/mknod(), as opposed to open()), but some compilers
-	 * warn about this anyway and give no way to disable the warning. To
-	 * appease them, use mkstemp() and then close the fd and unlink the
-	 * filename, to match callers' expectations.
-	 *
-	 * But do this in debug builds only, because we don't want to suffer
-	 * x3 the disk access (touch, unlink, touch again) in production.
-	 */
 	int fd;
 	errno = 0;
 	fd = mkstemp(ret);
@@ -2210,16 +2196,14 @@ gettempname(const char *prefix, int use_heap)
 	    zwarn("can't get a temporary filename: %e", errno);
 	else {
 	    close(fd);
-	    ret = ztrdup(ret);
+	    if (!use_heap)
+		ret = ztrdup(ret);
 
 	    errno = 0;
 	    if (unlink(ret) < 0)
 		zwarn("unlinking a temporary filename failed: %e", errno);
 	}
     }
-#else
-    ret = (char *) mktemp(ret);
-#endif
     unqueue_signals();
 
     return ret;
