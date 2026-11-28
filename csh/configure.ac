@@ -1,5 +1,5 @@
 dnl
-dnl  configure.ac: Configure template for zsh.
+dnl  configure.ac: Configure template for csh.
 dnl  Process this file with autoconf to produce a configure script.
 dnl
 dnl  Copyright (c) 1995-1997 Richard Coleman
@@ -26,13 +26,13 @@ dnl  support, updates, enhancements, or modifications.
 dnl
 
 AC_INIT
-AC_CONFIG_SRCDIR([Src/zsh.h])
+AC_CONFIG_SRCDIR([Src/csh.h])
 AC_PREREQ([2.69])
 AC_CONFIG_HEADERS([config.h])
 
-dnl What version of zsh are we building ?
+33: dnl What version of csh are we building ?
 . ${srcdir}/Config/version.mk
-echo "configuring for zsh $VERSION"
+echo "configuring for csh $VERSION"
 
 dnl ----------------------------------------------
 dnl CHECK FOR MACHINE/VENDOR/OPERATING SYSTEM TYPE
@@ -51,37 +51,37 @@ dnl -----------------------------
 dnl CHECKING COMMAND LINE OPTIONS
 dnl -----------------------------
 dnl Handle --program-prefix, --program-suffix, etc.
-zsh_ARG_PROGRAM
+csh_ARG_PROGRAM
 
 dnl Handle setting of compile flags (CPPFLAGS, CFLAGS, LDFLAGS, LIBS).
-zsh_COMPILE_FLAGS($CPPFLAGS, $CFLAGS, $LDFLAGS, $LIBS)
+csh_COMPILE_FLAGS($CPPFLAGS, $CFLAGS, $LDFLAGS, $LIBS)
 
-dnl Do you want to debug zsh?
-ifdef([zsh-debug],[undefine([zsh-debug])])dnl
+dnl Do you want to debug csh?
+ifdef([csh-debug],[undefine([csh-debug])])dnl
 AH_TEMPLATE([DEBUG],
-[Define to 1 if you want to debug zsh.])
-AC_ARG_ENABLE(zsh-debug,
-AS_HELP_STRING([--enable-zsh-debug],[compile with debug code and debugger symbols]),
+[Define to 1 if you want to debug csh.])
+AC_ARG_ENABLE(csh-debug,
+AS_HELP_STRING([--enable-csh-debug],[compile with debug code and debugger symbols]),
 [if test x$enableval = xyes; then
   AC_DEFINE(DEBUG)
 fi])
 
-dnl Do you want zsh memory allocation routines.
-ifdef([zsh-mem],[undefine([zsh-mem])])dnl
+dnl Do you want csh memory allocation routines.
+ifdef([csh-mem],[undefine([csh-mem])])dnl
 AH_TEMPLATE([ZSH_MEM],
-[Define to 1 if you want to use zsh's own memory allocation routines])
-AC_ARG_ENABLE(zsh-mem,
-AS_HELP_STRING([--enable-zsh-mem],[compile with zsh memory allocation routines - deprecated]),
+[Define to 1 if you want to use csh's own memory allocation routines])
+AC_ARG_ENABLE(csh-mem,
+AS_HELP_STRING([--enable-csh-mem],[compile with csh memory allocation routines - deprecated]),
 [if test x$enableval = xyes; then
   AC_DEFINE(ZSH_MEM)
 fi])
 
-dnl Do you want to debug zsh memory allocation routines.
-ifdef([zsh-mem-debug],[undefine([zsh-mem-debug])])dnl
+dnl Do you want to debug csh memory allocation routines.
+ifdef([csh-mem-debug],[undefine([csh-mem-debug])])dnl
 AH_TEMPLATE([ZSH_MEM_DEBUG],
-[Define to 1 if you want to debug zsh memory allocation routines.])
-AC_ARG_ENABLE(zsh-mem-debug,
-AS_HELP_STRING([--enable-zsh-mem-debug],[debug zsh memory allocation routines]),
+[Define to 1 if you want to debug csh memory allocation routines.])
+AC_ARG_ENABLE(csh-mem-debug,
+AS_HELP_STRING([--enable-csh-mem-debug],[debug csh memory allocation routines]),
 [if test x$enableval = xyes; then
   AC_DEFINE(ZSH_MEM_DEBUG)
 fi])
@@ -89,52 +89,52 @@ fi])
 dnl Do you want to print warnings when errors in memory allocation.
 AH_TEMPLATE([ZSH_MEM_WARNING],
 [Define to 1 if you want to turn on warnings of memory allocation errors])
-ifdef([zsh-mem-warning],[undefine([zsh-mem-warning])])dnl
-AC_ARG_ENABLE(zsh-mem-warning,
-AS_HELP_STRING([--enable-zsh-mem-warning],[print warnings for errors in memory allocation]),
+ifdef([csh-mem-warning],[undefine([csh-mem-warning])])dnl
+AC_ARG_ENABLE(csh-mem-warning,
+AS_HELP_STRING([--enable-csh-mem-warning],[print warnings for errors in memory allocation]),
 [if test x$enableval = xyes; then
   AC_DEFINE(ZSH_MEM_WARNING)
 fi])
 
 dnl Do you want to turn on error checking for free().
-ifdef([zsh-secure-free],[undefine([zsh-secure-free])])dnl
+ifdef([csh-secure-free],[undefine([csh-secure-free])])dnl
 AH_TEMPLATE([ZSH_SECURE_FREE],
 [Define to 1 if you want to turn on memory checking for free().])
-AC_ARG_ENABLE(zsh-secure-free,
-AS_HELP_STRING([--enable-zsh-secure-free],[turn on error checking for free()]),
+AC_ARG_ENABLE(csh-secure-free,
+AS_HELP_STRING([--enable-csh-secure-free],[turn on error checking for free()]),
 [if test x$enableval = xyes; then
   AC_DEFINE(ZSH_SECURE_FREE)
 fi])
 
-dnl Do you want to debug zsh heap allocation?
-dnl Does not depend on zsh-mem.
-ifdef([zsh-heap-debug],[undefine([zsh-heap-debug])])dnl
+dnl Do you want to debug csh heap allocation?
+dnl Does not depend on csh-mem.
+ifdef([csh-heap-debug],[undefine([csh-heap-debug])])dnl
 AH_TEMPLATE([ZSH_HEAP_DEBUG],
 [Define to 1 if you want to turn on error checking for heap allocation.])
-AC_ARG_ENABLE(zsh-heap-debug,
-AS_HELP_STRING([--enable-zsh-heap-debug],[turn on error checking for heap allocation]),
+AC_ARG_ENABLE(csh-heap-debug,
+AS_HELP_STRING([--enable-csh-heap-debug],[turn on error checking for heap allocation]),
 [if test x$enableval = xyes; then
   AC_DEFINE(ZSH_HEAP_DEBUG)
 fi])
 
 dnl Do you want to allow Valgrind to debug heap allocation?
-ifdef([zsh-valgrind],[undefine([zsh-valgrind])])dnl
+ifdef([csh-valgrind],[undefine([csh-valgrind])])dnl
 AH_TEMPLATE([ZSH_VALGRIND],
 [Define to 1 if you want to add code for valgrind to debug heap memory.])
-AC_ARG_ENABLE(zsh-valgrind,
-AS_HELP_STRING([--enable-zsh-valgrind],[turn on support for valgrind debugging of heap memory]),
+AC_ARG_ENABLE(csh-valgrind,
+AS_HELP_STRING([--enable-csh-valgrind],[turn on support for valgrind debugging of heap memory]),
 [if test x$enableval = xyes;  then
   AC_DEFINE(ZSH_VALGRIND)
 fi])
 
 dnl Do you want debugging information on internal hash tables.
 dnl This turns on the `hashinfo' builtin command.
-ifdef([zsh-hash-debug],[undefine([zsh-hash-debug])])dnl
+ifdef([csh-hash-debug],[undefine([csh-hash-debug])])dnl
 AH_TEMPLATE([ZSH_HASH_DEBUG],
 [Define to 1 if you want to get debugging information on internal
  hash tables.  This turns on the `hashinfo' builtin.])
-AC_ARG_ENABLE(zsh-hash-debug,
-AS_HELP_STRING([--enable-zsh-hash-debug],[turn on debugging of internal hash tables]),
+AC_ARG_ENABLE(csh-hash-debug,
+AS_HELP_STRING([--enable-csh-hash-debug],[turn on debugging of internal hash tables]),
 [if test x$enableval = xyes; then
   AC_DEFINE(ZSH_HASH_DEBUG)
 fi])
@@ -149,42 +149,42 @@ AS_HELP_STRING([--enable-stack-allocation],[allocate stack memory e.g. with `all
   AC_DEFINE(USE_STACK_ALLOCATION)
 fi])
 
-dnl Pathnames for global zsh scripts
+dnl Pathnames for global csh scripts
 ifdef([etcdir],[undefine([etcdir])])dnl
 AC_ARG_ENABLE(etcdir,
-AS_HELP_STRING([--enable-etcdir=DIR],[the default directory for global zsh scripts]),
+AS_HELP_STRING([--enable-etcdir=DIR],[the default directory for global csh scripts]),
 [etcdir="$enableval"], [etcdir=/etc])
 
-ifdef([zshenv],[undefine([zshenv])])dnl
-AC_ARG_ENABLE(zshenv,
-AS_HELP_STRING([--enable-zshenv=FILE],[the full pathname of the global zshenv script]),
-[zshenv="$enableval"],
+ifdef([cshenv],[undefine([cshenv])])dnl
+AC_ARG_ENABLE(cshenv,
+AS_HELP_STRING([--enable-cshenv=FILE],[the full pathname of the global cshenv script]),
+[cshenv="$enableval"],
 [if test "x$etcdir" = xno; then
-  zshenv=no
+  cshenv=no
 else
-  zshenv="$etcdir/zshenv"
+  cshenv="$etcdir/cshenv"
 fi])
 AH_TEMPLATE([GLOBAL_ZSHENV],
-[The global file to source absolutely first whenever zsh is run;
+[The global file to source absolutely first whenever csh is run;
  if undefined, don't source anything.])
-if test "x$zshenv" != xno; then
-  AC_DEFINE_UNQUOTED(GLOBAL_ZSHENV, "$zshenv")
+if test "x$cshenv" != xno; then
+  AC_DEFINE_UNQUOTED(GLOBAL_ZSHENV, "$cshenv")
 fi
 
-ifdef([zshrc],[undefine([zshrc])])dnl
-AC_ARG_ENABLE(zshrc,
-AS_HELP_STRING([--enable-zshrc=FILE],[the full pathname of the global zshrc script]),
-[zshrc="$enableval"],
+ifdef([cshrc],[undefine([cshrc])])dnl
+AC_ARG_ENABLE(cshrc,
+AS_HELP_STRING([--enable-cshrc=FILE],[the full pathname of the global cshrc script]),
+[cshrc="$enableval"],
 [if test "x$etcdir" = xno; then
-  zshrc=no
+  cshrc=no
 else
-  zshrc="$etcdir/zshrc"
+  cshrc="$etcdir/cshrc"
 fi])
 AH_TEMPLATE([GLOBAL_ZSHRC],
-[The global file to source whenever zsh is run;
+[The global file to source whenever csh is run;
  if undefined, don't source anything])
-if test "x$zshrc" != xno; then
-  AC_DEFINE_UNQUOTED(GLOBAL_ZSHRC, "$zshrc")
+if test "x$cshrc" != xno; then
+  AC_DEFINE_UNQUOTED(GLOBAL_ZSHRC, "$cshrc")
 fi
 
 ifdef([zprofile],[undefine([zprofile])])dnl
@@ -197,8 +197,8 @@ else
   zprofile="$etcdir/zprofile"
 fi])
 AH_TEMPLATE([GLOBAL_ZPROFILE],
-[The global file to source whenever zsh is run as a login shell,
- before zshrc is read; if undefined, don't source anything.])
+[The global file to source whenever csh is run as a login shell,
+ before cshrc is read; if undefined, don't source anything.])
 if test "x$zprofile" != xno; then
   AC_DEFINE_UNQUOTED(GLOBAL_ZPROFILE, "$zprofile")
 fi
@@ -213,7 +213,7 @@ else
   zlogin="$etcdir/zlogin"
 fi])
 AH_TEMPLATE([GLOBAL_ZLOGIN],
-[The global file to source whenever zsh is run as a login shell;
+[The global file to source whenever csh is run as a login shell;
  if undefined, don't source anything])
 if test "x$zlogin" != xno; then
   AC_DEFINE_UNQUOTED(GLOBAL_ZLOGIN, "$zlogin")
@@ -229,15 +229,15 @@ else
   zlogout="$etcdir/zlogout"
 fi])
 AH_TEMPLATE([GLOBAL_ZLOGOUT],
-[The global file to source whenever zsh was run as a login shell.
+[The global file to source whenever csh was run as a login shell.
  This is sourced right before exiting.  If undefined, don't source
  anything.])
 if test "x$zlogout" != xno; then
   AC_DEFINE_UNQUOTED(GLOBAL_ZLOGOUT, "$zlogout")
 fi
 
-AC_SUBST(zshenv)dnl
-AC_SUBST(zshrc)dnl
+AC_SUBST(cshenv)dnl
+AC_SUBST(cshrc)dnl
 AC_SUBST(zprofile)dnl
 AC_SUBST(zlogin)dnl
 AC_SUBST(zlogout)dnl
@@ -268,7 +268,7 @@ else
   runhelpdir="$enableval"
 fi], [runhelpdir=yes])
 if test x"$runhelpdir" = xyes; then
-  runhelpdir=${datadir}/${tzsh_name}/'${VERSION}'/help
+  runhelpdir=${datadir}/${tcsh_name}/'${VERSION}'/help
 fi
 if test x"$runhelpdir" = x; then
   runhelp=
@@ -281,36 +281,36 @@ AC_ARG_ENABLE(fndir,
 AS_HELP_STRING([--enable-fndir=DIR],[the directory in which to install functions]),
 dnl ${VERSION} to be determined at compile time.
 [if test x$enableval = xyes; then
-  fndir=${datadir}/${tzsh_name}/'${VERSION}'/functions
+  fndir=${datadir}/${tcsh_name}/'${VERSION}'/functions
 else
   fndir="$enableval"
-fi], [fndir=${datadir}/${tzsh_name}/'${VERSION}'/functions])
+fi], [fndir=${datadir}/${tcsh_name}/'${VERSION}'/functions])
 
 ifdef([sitefndir],[undefine([sitefndir])])dnl
 AC_ARG_ENABLE(site-fndir,
 AS_HELP_STRING([--enable-site-fndir=DIR],[same for site functions (not version specific)]),
 [if test x$enableval = xyes; then
-  sitefndir=${datadir}/${tzsh_name}/site-functions
+  sitefndir=${datadir}/${tcsh_name}/site-functions
 else
   sitefndir="$enableval"
-fi], [sitefndir=${datadir}/${tzsh_name}/site-functions])
+fi], [sitefndir=${datadir}/${tcsh_name}/site-functions])
 
-dnl Add /usr/local/share/zsh/site-functions if not yet present
+dnl Add /usr/local/share/csh/site-functions if not yet present
 dnl owing to $sitefndir, whether or not explicitly given.
 dnl If not explicitly given, it hasn't been expanded yet.
-if test X$sitefndir = X/usr/local/share/zsh/site-functions || \
+if test X$sitefndir = X/usr/local/share/csh/site-functions || \
    test X$sitefndir = Xno
 then fixed_sitefndir=''
 elif test X$prefix != X/usr/local; then
   if test X$prefix = XNONE && test X$ac_default_prefix = X/usr/local; then
-    if test X$tzsh_name != Xzsh
-    then fixed_sitefndir=/usr/local/share/zsh/site-functions
+    if test X$tcsh_name != Xcsh
+    then fixed_sitefndir=/usr/local/share/csh/site-functions
     else fixed_sitefndir=''
     fi
-  else fixed_sitefndir=/usr/local/share/zsh/site-functions
+  else fixed_sitefndir=/usr/local/share/csh/site-functions
   fi
-elif test X$tzsh_name != Xzsh
-then fixed_sitefndir=/usr/local/share/zsh/site-functions
+elif test X$tcsh_name != Xcsh
+then fixed_sitefndir=/usr/local/share/csh/site-functions
 else fixed_sitefndir=''
 fi
 
@@ -349,27 +349,27 @@ AC_ARG_ENABLE(scriptdir,
 AS_HELP_STRING([--enable-scriptdir=DIR],[the directory in which to install scripts]),
 dnl ${VERSION} to be determined at compile time.
 [if test x$enableval = xyes; then
-  scriptdir=${datadir}/${tzsh_name}/'${VERSION}'/scripts
+  scriptdir=${datadir}/${tcsh_name}/'${VERSION}'/scripts
 else
   scriptdir="$enableval"
-fi], [scriptdir=${datadir}/${tzsh_name}/'${VERSION}'/scripts])
+fi], [scriptdir=${datadir}/${tcsh_name}/'${VERSION}'/scripts])
 
 ifdef([sitescriptdir],[undefine([sitescriptdir])])dnl
 AC_ARG_ENABLE(site-scriptdir,
 AS_HELP_STRING([--enable-site-scriptdir=DIR],[same for site scripts (not version specific)]),
 [if test x$enableval = xyes; then
-  sitescriptdir=${datadir}/${tzsh_name}/scripts
+  sitescriptdir=${datadir}/${tcsh_name}/scripts
 else
   sitescriptdir="$enableval"
-fi], [sitescriptdir=${datadir}/${tzsh_name}/scripts])
+fi], [sitescriptdir=${datadir}/${tcsh_name}/scripts])
 
 AC_SUBST(scriptdir)dnl
 AC_SUBST(sitescriptdir)dnl
 
 dnl htmldir is already handled, but if it wasn't set, use
-dnl the standard zsh default.
+dnl the standard csh default.
 if test x$htmldir = x'${docdir}' || test x$htmldir = x; then
-  htmldir='$(datadir)/$(tzsh)/htmldoc'
+  htmldir='$(datadir)/$(tcsh)/htmldoc'
 fi
 
 AH_TEMPLATE([CUSTOM_PATCHLEVEL],
@@ -438,7 +438,7 @@ AS_HELP_STRING([--enable-cap],[enable the search for POSIX capabilities (may req
 
 # Default off for licensing reasons
 AC_ARG_ENABLE(gdbm,
-AS_HELP_STRING([--enable-gdbm],[enable the search for the GDBM library (see the zsh/db/gdbm module)]))
+AS_HELP_STRING([--enable-gdbm],[enable the search for the GDBM library (see the csh/db/gdbm module)]))
 
 dnl
 dnl link all libraries in main shell
@@ -472,7 +472,7 @@ dnl if the user hasn't specified CFLAGS, then
 dnl   if compiler is gcc, then use -O2 and some warning flags
 dnl   else use -O
 if test -n "$auto_cflags"; then
-  if test "${enable_zsh_debug}" = yes; then
+  if test "${enable_csh_debug}" = yes; then
     if test -n "$GCC"; then
       CFLAGS="$CFLAGS -Wall -Wmissing-prototypes -ggdb"
     else
@@ -487,7 +487,7 @@ if test -n "$auto_cflags"; then
   fi
 fi
 if test -n "$auto_ldflags"; then
-  case "${enable_zsh_debug}$host_os" in
+  case "${enable_csh_debug}$host_os" in
     yesaix*|yeshpux*|yesnetbsd*|yesopenbsd*) ;;  # "ld -g" is not valid on these systems
     darwin*) LDFLAGS=-Wl,-x ;;
     yes*)    LDFLAGS=-g ;;
@@ -549,21 +549,21 @@ AC_FUNC_ALLOCA              dnl Check how to get `alloca'.
 
 dnl If the compiler supports union initialisation
 AC_CACHE_CHECK(if the compiler supports union initialisation,
-zsh_cv_c_have_union_init,
-[AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[union{void *p;long l;}u={0};]], [[u.l=1;]])],[zsh_cv_c_have_union_init=yes],[zsh_cv_c_have_union_init=no])])
+csh_cv_c_have_union_init,
+[AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[union{void *p;long l;}u={0};]], [[u.l=1;]])],[csh_cv_c_have_union_init=yes],[csh_cv_c_have_union_init=no])])
 AH_TEMPLATE([HAVE_UNION_INIT],
 [Define to 1 if the compiler can initialise a union.])
-if test x$zsh_cv_c_have_union_init = xyes; then
+if test x$csh_cv_c_have_union_init = xyes; then
   AC_DEFINE(HAVE_UNION_INIT)
 fi
 
 dnl Checking if the compiler supports variable-length arrays
 AC_CACHE_CHECK(if the compiler supports variable-length arrays,
-zsh_cv_c_variable_length_arrays,
-[AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[int foo(), n;]], [[int i[foo()], a[n+1];]])],[zsh_cv_c_variable_length_arrays=yes],[zsh_cv_c_variable_length_arrays=no])])
+csh_cv_c_variable_length_arrays,
+[AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[int foo(), n;]], [[int i[foo()], a[n+1];]])],[csh_cv_c_variable_length_arrays=yes],[csh_cv_c_variable_length_arrays=no])])
 AH_TEMPLATE([HAVE_VARIABLE_LENGTH_ARRAYS],
 [Define to 1 if compiler supports variable-length arrays])
-if test x$zsh_cv_c_variable_length_arrays = xyes; then
+if test x$csh_cv_c_variable_length_arrays = xyes; then
   AC_DEFINE(HAVE_VARIABLE_LENGTH_ARRAYS)
 fi
 
@@ -648,10 +648,10 @@ AH_TEMPLATE([TIME_H_SELECT_H_CONFLICTS],
 [Define if sys/time.h and sys/select.h cannot be both included.])
 if test x$ac_cv_header_sys_time_h = xyes && test x$ac_cv_header_sys_select_h = xyes; then
   AC_CACHE_CHECK(for conflicts in sys/time.h and sys/select.h,
-  zsh_cv_header_time_h_select_h_conflicts,
+  csh_cv_header_time_h_select_h_conflicts,
   [AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#include <sys/time.h>
-#include <sys/select.h>]], [[int i;]])],[zsh_cv_header_time_h_select_h_conflicts=no],[zsh_cv_header_time_h_select_h_conflicts=yes])])
-  if test x$zsh_cv_header_time_h_select_h_conflicts = xyes; then
+#include <sys/select.h>]], [[int i;]])],[csh_cv_header_time_h_select_h_conflicts=no],[csh_cv_header_time_h_select_h_conflicts=yes])])
+  if test x$csh_cv_header_time_h_select_h_conflicts = xyes; then
     AC_DEFINE(TIME_H_SELECT_H_CONFLICTS)
   fi
 fi
@@ -660,24 +660,24 @@ AH_TEMPLATE([GWINSZ_IN_SYS_IOCTL],
 [Define if TIOCGWINSZ is defined in sys/ioctl.h but not in termios.h.])
 if test x$ac_cv_header_termios_h = xyes; then
   AC_CACHE_CHECK(TIOCGWINSZ in termios.h,
-  zsh_cv_header_termios_h_tiocgwinsz,
+  csh_cv_header_termios_h_tiocgwinsz,
   [AC_LINK_IFELSE([AC_LANG_PROGRAM([[
 #ifdef HAVE_SYS_TYPES_H
 # include <sys/types.h>
 #endif
-#include <termios.h>]], [[int x = TIOCGWINSZ;]])],[zsh_cv_header_termios_h_tiocgwinsz=yes],[zsh_cv_header_termios_h_tiocgwinsz=no])])
+#include <termios.h>]], [[int x = TIOCGWINSZ;]])],[csh_cv_header_termios_h_tiocgwinsz=yes],[csh_cv_header_termios_h_tiocgwinsz=no])])
 else
-  zsh_cv_header_termios_h_tiocgwinsz=no
+  csh_cv_header_termios_h_tiocgwinsz=no
 fi
-if test x$zsh_cv_header_termios_h_tiocgwinsz = xno; then
+if test x$csh_cv_header_termios_h_tiocgwinsz = xno; then
   AC_CACHE_CHECK(TIOCGWINSZ in sys/ioctl.h,
-  zsh_cv_header_sys_ioctl_h_tiocgwinsz,
+  csh_cv_header_sys_ioctl_h_tiocgwinsz,
   [AC_LINK_IFELSE([AC_LANG_PROGRAM([[
 #ifdef HAVE_SYS_TYPES_H
 # include <sys/types.h>
 #endif
-#include <sys/ioctl.h>]], [[int x = TIOCGWINSZ;]])],[zsh_cv_header_sys_ioctl_h_tiocgwinsz=yes],[zsh_cv_header_sys_ioctl_h_tiocgwinsz=no])])
-  if test x$zsh_cv_header_sys_ioctl_h_tiocgwinsz = xyes; then
+#include <sys/ioctl.h>]], [[int x = TIOCGWINSZ;]])],[csh_cv_header_sys_ioctl_h_tiocgwinsz=yes],[csh_cv_header_sys_ioctl_h_tiocgwinsz=no])])
+  if test x$csh_cv_header_sys_ioctl_h_tiocgwinsz = xyes; then
     AC_DEFINE(GWINSZ_IN_SYS_IOCTL)
   fi
 fi
@@ -685,10 +685,10 @@ fi
 AH_TEMPLATE([WINSIZE_IN_PTEM],
 [Define if your should include sys/stream.h and sys/ptem.h.])
 AC_CACHE_CHECK(for streams headers including struct winsize,
-zsh_cv_winsize_in_ptem,
+csh_cv_winsize_in_ptem,
 [AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#include <sys/stream.h>
-#include <sys/ptem.h>]], [[struct winsize wsz]])],[zsh_cv_winsize_in_ptem=yes],[zsh_cv_winsize_in_ptem=no])])
-if test x$zsh_cv_winsize_in_ptem = xyes; then
+#include <sys/ptem.h>]], [[struct winsize wsz]])],[csh_cv_winsize_in_ptem=yes],[csh_cv_winsize_in_ptem=no])])
+if test x$csh_cv_winsize_in_ptem = xyes; then
   AC_DEFINE(WINSIZE_IN_PTEM)
 fi
 
@@ -698,7 +698,7 @@ dnl -------------------
 
 dnl On some systems, modules need to be linked against libc explicitly,
 dnl in case they require objects that exist only in the static version
-dnl and might not be compiled into the zsh executable.
+dnl and might not be compiled into the csh executable.
 dnl On ReliantUNIX -lc better be the last library, else funny things
 dnl may happen.
 AC_CHECK_LIB(c, printf, [LIBS="$LIBS -lc"])
@@ -744,16 +744,16 @@ esac])dnl
 AH_TEMPLATE([ZSH_NO_XOPEN],
 [Define if _XOPEN_SOURCE_EXTENDED should not be defined to avoid clashes])
 AC_CACHE_CHECK(if _XOPEN_SOURCE_EXTENDED should not be defined,
-zsh_cv_no_xopen,
+csh_cv_no_xopen,
 [[case "$host_os" in
   *freebsd5*|*freebsd6.[012]*|*aix*)
-  zsh_cv_no_xopen=yes
+  csh_cv_no_xopen=yes
   ;;
   *)
-  zsh_cv_no_xopen=no
+  csh_cv_no_xopen=no
   ;;
 esac]])
-if test x$zsh_cv_no_xopen = xyes; then
+if test x$csh_cv_no_xopen = xyes; then
   AC_DEFINE(ZSH_NO_XOPEN)
 fi
 
@@ -772,20 +772,20 @@ This is probably a library called 'curses' or 'ncurses'.  You may
 need to install a package called 'curses-devel' or 'ncurses-devel' on your
 system."], 255))
 AC_CHECK_HEADERS(curses.h, [],
-[AC_CACHE_CHECK(for Solaris 8 curses.h mistake, zsh_cv_header_curses_solaris,
+[AC_CACHE_CHECK(for Solaris 8 curses.h mistake, csh_cv_header_curses_solaris,
 AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#include <curses.h>]], [[]])],
-  [zsh_cv_header_curses_solaris=yes],
-  [zsh_cv_header_curses_solaris=no]))
-if test x$zsh_cv_header_curses_solaris = xyes; then
+  [csh_cv_header_curses_solaris=yes],
+  [csh_cv_header_curses_solaris=no]))
+if test x$csh_cv_header_curses_solaris = xyes; then
 AC_DEFINE(HAVE_CURSES_H)
 fi])
 
 dnl If our terminal library is not ncurses, don't try including
 dnl any ncurses headers.
-AC_CACHE_CHECK(if we need to ignore ncurses, zsh_cv_ignore_ncurses,
+AC_CACHE_CHECK(if we need to ignore ncurses, csh_cv_ignore_ncurses,
 [case $LIBS in
   *-lncurses*)
-  zsh_cv_ignore_ncurses=no
+  csh_cv_ignore_ncurses=no
   ;;
   *)
     dnl The lack of -lncurses in the $LIBS might be the result of passing
@@ -819,7 +819,7 @@ AC_CACHE_CHECK(if we need to ignore ncurses, zsh_cv_ignore_ncurses,
       *-lncurses*|*-lcurses*)
         dnl Yes we need to ignore ncurses, its tgetent or tigetflag might
         dnl conflict with the one from the selected terminal library
-        zsh_cv_ignore_ncurses=yes
+        csh_cv_ignore_ncurses=yes
         ;;
       *)
         dnl If the tgetent nor tigetflag weren't found in the libncurses*.so, then
@@ -831,10 +831,10 @@ AC_CACHE_CHECK(if we need to ignore ncurses, zsh_cv_ignore_ncurses,
           *-lncurses*|*-lcurses*)
             dnl No need to ignore curses - it is working and it doesn't
             dnl have tgetent nor tigetflag
-            zsh_cv_ignore_ncurses=no
+            csh_cv_ignore_ncurses=no
           ;;
           *)
-            zsh_cv_ignore_ncurses=yes
+            csh_cv_ignore_ncurses=yes
           ;;
         esac
         LIBS="$LIBS_save"
@@ -843,7 +843,7 @@ AC_CACHE_CHECK(if we need to ignore ncurses, zsh_cv_ignore_ncurses,
 esac])
 
 dnl Ensure the ncurses library is in LIBS on cached runs where the above code was skipped
-if test x$zsh_cv_ignore_ncurses = xno; then
+if test x$csh_cv_ignore_ncurses = xno; then
   case $LIBS in
     *-lncurses*|*-lcurses*) ;;
     *) AC_SEARCH_LIBS(initscr, [ncursesw ncurses curses]) ;;
@@ -922,28 +922,28 @@ dnl CHECK TERMCAP LIBRARY
 dnl ---------------------
 dnl Checks for external variable ospeed in the termcap library.
 AC_CACHE_CHECK(if an include file defines ospeed,
-zsh_cv_decl_ospeed_include_defines,
+csh_cv_decl_ospeed_include_defines,
 [AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <sys/types.h>
 #if HAVE_TERMIOS_H
 #include <termios.h>
 #endif
 #if HAVE_TERMCAP_H
 #include <termcap.h>
-#endif]], [[ospeed = 0;]])],[zsh_cv_decl_ospeed_include_defines=yes],[zsh_cv_decl_ospeed_include_defines=no])])
+#endif]], [[ospeed = 0;]])],[csh_cv_decl_ospeed_include_defines=yes],[csh_cv_decl_ospeed_include_defines=no])])
 
-if test x$zsh_cv_decl_ospeed_include_defines = xno; then
+if test x$csh_cv_decl_ospeed_include_defines = xno; then
   AC_CACHE_CHECK(if you must define ospeed,
-  zsh_cv_decl_ospeed_must_define,
-  [AC_LINK_IFELSE([AC_LANG_PROGRAM([[]], [[extern short ospeed; ospeed = 0;]])],[zsh_cv_decl_ospeed_must_define=yes],[zsh_cv_decl_ospeed_must_define=no])])
+  csh_cv_decl_ospeed_must_define,
+  [AC_LINK_IFELSE([AC_LANG_PROGRAM([[]], [[extern short ospeed; ospeed = 0;]])],[csh_cv_decl_ospeed_must_define=yes],[csh_cv_decl_ospeed_must_define=no])])
 fi
 
 AH_TEMPLATE([HAVE_OSPEED],
 [Define to 1 if your termcap library has the ospeed variable])
 AH_TEMPLATE([MUST_DEFINE_OSPEED],
 [Define to 1 if you have ospeed, but it is not defined in termcap.h])
-if test x$zsh_cv_decl_ospeed_include_defines = xyes; then
+if test x$csh_cv_decl_ospeed_include_defines = xyes; then
   AC_DEFINE(HAVE_OSPEED)
-elif test x$zsh_cv_decl_ospeed_must_define = xyes; then
+elif test x$csh_cv_decl_ospeed_must_define = xyes; then
   AC_DEFINE(HAVE_OSPEED)
   AC_DEFINE(MUST_DEFINE_OSPEED)
 fi
@@ -980,8 +980,8 @@ dnl Check size of long and try to find a 64-bit type
 dnl ------------------------------------------------
 dnl AC_CHECK_SIZEOF is no good, because we need the result here,
 dnl and that doesn't seem to define a shell parameter.
-AC_CACHE_CHECK(if long is 64 bits, zsh_cv_long_is_64_bit,
-[AC_RUN_IFELSE([AC_LANG_SOURCE([[int main() { return sizeof(long) < 8; }]])],[zsh_cv_long_is_64_bit=yes],[zsh_cv_long_is_64_bit=no],[zsh_cv_long_is_64_bit=no])])
+AC_CACHE_CHECK(if long is 64 bits, csh_cv_long_is_64_bit,
+[AC_RUN_IFELSE([AC_LANG_SOURCE([[int main() { return sizeof(long) < 8; }]])],[csh_cv_long_is_64_bit=yes],[csh_cv_long_is_64_bit=no],[csh_cv_long_is_64_bit=no])])
 
 AH_TEMPLATE([ino_t],
 [Define to `unsigned long' if <sys/types.h> doesn't define.])
@@ -1002,60 +1002,60 @@ AH_TEMPLATE([OFF_T_IS_64_BIT],
 [Define to 1 if off_t is 64 bit (for large file support)])
 AH_TEMPLATE([INO_T_IS_64_BIT],
 [Define to 1 if ino_t is 64 bit (for large file support).])
-if test x$zsh_cv_long_is_64_bit = xyes; then
+if test x$csh_cv_long_is_64_bit = xyes; then
   AC_DEFINE(LONG_IS_64_BIT)
 else
-  AC_CACHE_CHECK(if off_t is 64 bit, zsh_cv_off_t_is_64_bit,
+  AC_CACHE_CHECK(if off_t is 64 bit, csh_cv_off_t_is_64_bit,
   [AC_RUN_IFELSE([AC_LANG_SOURCE([[
 #include <sys/types.h>
 
 int main() { return sizeof(off_t) < 8; }
-]])],[zsh_cv_off_t_is_64_bit=yes],[zsh_cv_off_t_is_64_bit=no],[zsh_cv_off_t_is_64_bit=no])])
-  if test x$zsh_cv_off_t_is_64_bit = xyes; then
+]])],[csh_cv_off_t_is_64_bit=yes],[csh_cv_off_t_is_64_bit=no],[csh_cv_off_t_is_64_bit=no])])
+  if test x$csh_cv_off_t_is_64_bit = xyes; then
     AC_DEFINE(OFF_T_IS_64_BIT)
   fi
 
-  AC_CACHE_CHECK(if ino_t is 64 bit, zsh_cv_ino_t_is_64_bit,
+  AC_CACHE_CHECK(if ino_t is 64 bit, csh_cv_ino_t_is_64_bit,
   [AC_RUN_IFELSE([AC_LANG_SOURCE([[
 #include <sys/types.h>
 
 int main() { return sizeof(ino_t) < 8; }
-]])],[zsh_cv_ino_t_is_64_bit=yes],[zsh_cv_ino_t_is_64_bit=no],[zsh_cv_ino_t_is_64_bit=no])])
-  if test x$zsh_cv_ino_t_is_64_bit = xyes; then
+]])],[csh_cv_ino_t_is_64_bit=yes],[csh_cv_ino_t_is_64_bit=no],[csh_cv_ino_t_is_64_bit=no])])
+  if test x$csh_cv_ino_t_is_64_bit = xyes; then
     AC_DEFINE(INO_T_IS_64_BIT)
   fi
 
-  if test x$enable_largefile != xno -o x$zsh_cv_off_t_is_64_bit = xyes \
-  -o $zsh_cv_ino_t_is_64_bit = yes; then
-    AC_CACHE_CHECK(if compiler has a 64 bit type, zsh_cv_64_bit_type,
-    [zsh_64_BIT_TYPE(long long, zsh_cv_64_bit_type)
-     if test "$zsh_cv_64_bit_type" = no; then
-       zsh_64_BIT_TYPE(quad_t, zsh_cv_64_bit_type)
+  if test x$enable_largefile != xno -o x$csh_cv_off_t_is_64_bit = xyes \
+  -o $csh_cv_ino_t_is_64_bit = yes; then
+    AC_CACHE_CHECK(if compiler has a 64 bit type, csh_cv_64_bit_type,
+    [csh_64_BIT_TYPE(long long, csh_cv_64_bit_type)
+     if test "$csh_cv_64_bit_type" = no; then
+       csh_64_BIT_TYPE(quad_t, csh_cv_64_bit_type)
      fi
-     if test "$zsh_cv_64_bit_type" = no; then
-       zsh_64_BIT_TYPE(__int64_t, zsh_cv_64_bit_type)
+     if test "$csh_cv_64_bit_type" = no; then
+       csh_64_BIT_TYPE(__int64_t, csh_cv_64_bit_type)
      fi
      dnl As a last resort, if we know off_t has 64 bits, use that as
      dnl the 64-bit integer type.  I don't dare try ino_t since there's
      dnl probably nothing to stop that being unsigned.
-     if test "$zsh_cv_64_bit_type" = no &&
-        test "$zsh_cv_off_t_is_64_bit" = yes; then
-       zsh_64_BIT_TYPE(off_t, zsh_cv_64_bit_type)
+     if test "$csh_cv_64_bit_type" = no &&
+        test "$csh_cv_off_t_is_64_bit" = yes; then
+       csh_64_BIT_TYPE(off_t, csh_cv_64_bit_type)
      fi])
-    if test "$zsh_cv_64_bit_type" != no; then
-      AC_DEFINE_UNQUOTED(ZSH_64_BIT_TYPE, $zsh_cv_64_bit_type)
+    if test "$csh_cv_64_bit_type" != no; then
+      AC_DEFINE_UNQUOTED(ZSH_64_BIT_TYPE, $csh_cv_64_bit_type)
 
       dnl Handle cases where unsigned type cannot be simply
       dnl `unsigned ZSH_64_BIT_TYPE'.  More tests may be required.
       AC_CACHE_CHECK(for a corresponding unsigned 64 bit type,
-      zsh_cv_64_bit_utype,
-      [zsh_64_BIT_TYPE(unsigned $zsh_cv_64_bit_type, zsh_cv_64_bit_utype,
+      csh_cv_64_bit_utype,
+      [csh_64_BIT_TYPE(unsigned $csh_cv_64_bit_type, csh_cv_64_bit_utype,
        force)
-       if test "$zsh_cv_64_bit_utype" = no; then
-         zsh_64_BIT_TYPE(__uint64_t, zsh_cv_64_bit_utype)
+       if test "$csh_cv_64_bit_utype" = no; then
+         csh_64_BIT_TYPE(__uint64_t, csh_cv_64_bit_utype)
        fi])
-      if test "$zsh_cv_64_bit_utype" != no; then
-        AC_DEFINE_UNQUOTED(ZSH_64_BIT_UTYPE, $zsh_cv_64_bit_utype)
+      if test "$csh_cv_64_bit_utype" != no; then
+        AC_DEFINE_UNQUOTED(ZSH_64_BIT_UTYPE, $csh_cv_64_bit_utype)
       fi
     fi
   fi
@@ -1064,17 +1064,17 @@ AH_TEMPLATE([ZLONG_IS_LONG_LONG],
 [Define to 1 if the zlong type uses long long int.])
 AH_TEMPLATE([ZLONG_IS_LONG_64],
 [Define to 1 if the zlong type uses 64-bit long int.])
-if test "$zsh_cv_64_bit_type" = "long long"; then
+if test "$csh_cv_64_bit_type" = "long long"; then
   dnl Remember this so we can get (s)printf output right.
   AC_DEFINE(ZLONG_IS_LONG_LONG)
 else
-  if test "$zsh_cv_64_bit_type" = "long"; then
+  if test "$csh_cv_64_bit_type" = "long"; then
       AC_DEFINE(ZLONG_IS_LONG_64)
   fi
 fi
 
 dnl We'll blithely assume (f)printf supports the same types as sprintf.
-AC_CACHE_CHECK(for %lld printf support, zsh_cv_printf_has_lld,
+AC_CACHE_CHECK(for %lld printf support, csh_cv_printf_has_lld,
 [AC_RUN_IFELSE([AC_LANG_SOURCE([[#include <stdio.h>
 #include <string.h>
 int main(int argc, char **argv)
@@ -1087,22 +1087,22 @@ int main(int argc, char **argv)
    }
    return 1;
 }
-]])],[zsh_cv_printf_has_lld=yes],[zsh_cv_printf_has_lld=no],[zsh_cv_printf_has_lld=no])])
+]])],[csh_cv_printf_has_lld=yes],[csh_cv_printf_has_lld=no],[csh_cv_printf_has_lld=no])])
 AH_TEMPLATE(PRINTF_HAS_LLD,
 [Define to 1 if printf and sprintf support %lld for long long.])
-if test x$zsh_cv_printf_has_lld = xyes; then
+if test x$csh_cv_printf_has_lld = xyes; then
   AC_DEFINE(PRINTF_HAS_LLD)
 fi
 
 dnl Check for sigset_t.  Currently I'm looking in
 dnl <sys/types.h> and <signal.h>.  Others might need
 dnl to be added.
-AC_CACHE_CHECK(for sigset_t, zsh_cv_type_sigset_t,
+AC_CACHE_CHECK(for sigset_t, csh_cv_type_sigset_t,
 [AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#include <sys/types.h>
-#include <signal.h>]], [[sigset_t tempsigset;]])],[zsh_cv_type_sigset_t=yes],[zsh_cv_type_sigset_t=no])])
+#include <signal.h>]], [[sigset_t tempsigset;]])],[csh_cv_type_sigset_t=yes],[csh_cv_type_sigset_t=no])])
 AH_TEMPLATE([sigset_t],
 [Define to `unsigned int' if <sys/types.h> or <signal.h> doesn't define])
-if test x$zsh_cv_type_sigset_t = xno; then
+if test x$csh_cv_type_sigset_t = xno; then
   AC_DEFINE(sigset_t, unsigned int)
 fi
 
@@ -1118,7 +1118,7 @@ AC_CHECK_MEMBERS([struct stat.st_atim.tv_nsec,
                   struct stat.st_ctimensec])
 
 dnl Check for struct timezone since some old SCO versions do not define it
-zsh_TYPE_EXISTS([
+csh_TYPE_EXISTS([
 #define _GNU_SOURCE 1
 #ifdef HAVE_SYS_TIME_H
 # include <sys/time.h>
@@ -1126,7 +1126,7 @@ zsh_TYPE_EXISTS([
 ], struct timezone)
 
 dnl Check for struct timespec since POSIX only gained it in 2008
-zsh_TYPE_EXISTS([
+csh_TYPE_EXISTS([
 #define _GNU_SOURCE 1
 #ifdef HAVE_SYS_TIME_H
 # include <sys/time.h>
@@ -1134,7 +1134,7 @@ zsh_TYPE_EXISTS([
 ], struct timespec)
 
 dnl Check for utmp structures, for watch
-zsh_TYPE_EXISTS([
+csh_TYPE_EXISTS([
 #ifdef HAVE_SYS_TYPES_H
 # include <sys/types.h>
 #endif
@@ -1142,7 +1142,7 @@ zsh_TYPE_EXISTS([
 # include <utmp.h>
 #endif
 ], struct utmp)
-zsh_TYPE_EXISTS([
+csh_TYPE_EXISTS([
 #ifdef HAVE_SYS_TYPES_H
 # include <sys/types.h>
 #endif
@@ -1152,7 +1152,7 @@ zsh_TYPE_EXISTS([
 ], struct utmpx)
 
 dnl Check contents of utmp structures
-zsh_STRUCT_MEMBER([
+csh_STRUCT_MEMBER([
 #ifdef HAVE_SYS_TYPES_H
 # include <sys/types.h>
 #endif
@@ -1160,7 +1160,7 @@ zsh_STRUCT_MEMBER([
 # include <utmp.h>
 #endif
 ], struct utmp, ut_host)
-zsh_STRUCT_MEMBER([
+csh_STRUCT_MEMBER([
 #ifdef HAVE_SYS_TYPES_H
 # include <sys/types.h>
 #endif
@@ -1168,7 +1168,7 @@ zsh_STRUCT_MEMBER([
 # include <utmpx.h>
 #endif
 ], struct utmpx, ut_host)
-zsh_STRUCT_MEMBER([
+csh_STRUCT_MEMBER([
 #ifdef HAVE_SYS_TYPES_H
 # include <sys/types.h>
 #endif
@@ -1176,7 +1176,7 @@ zsh_STRUCT_MEMBER([
 # include <utmpx.h>
 #endif
 ], struct utmpx, ut_xtime)
-zsh_STRUCT_MEMBER([
+csh_STRUCT_MEMBER([
 #ifdef HAVE_SYS_TYPES_H
 # include <sys/types.h>
 #endif
@@ -1186,7 +1186,7 @@ zsh_STRUCT_MEMBER([
 ], struct utmpx, ut_tv)
 
 dnl Check for inode numbers in directory entry structures
-zsh_STRUCT_MEMBER([
+csh_STRUCT_MEMBER([
 #ifdef HAVE_SYS_TYPES_H
 # include <sys/types.h>
 #endif
@@ -1194,7 +1194,7 @@ zsh_STRUCT_MEMBER([
 # include <dirent.h>
 #endif
 ], struct dirent, d_ino)
-zsh_STRUCT_MEMBER([
+csh_STRUCT_MEMBER([
 #ifdef HAVE_SYS_TYPES_H
 # include <sys/types.h>
 #endif
@@ -1202,7 +1202,7 @@ zsh_STRUCT_MEMBER([
 # include <dirent.h>
 #endif
 ], struct dirent, d_stat)
-zsh_STRUCT_MEMBER([
+csh_STRUCT_MEMBER([
 #ifdef HAVE_SYS_TYPES_H
 # include <sys/types.h>
 #endif
@@ -1216,7 +1216,7 @@ zsh_STRUCT_MEMBER([
 # include <ndir.h>
 #endif
 ], struct direct, d_ino)
-zsh_STRUCT_MEMBER([
+csh_STRUCT_MEMBER([
 #ifdef HAVE_SYS_TYPES_H
 # include <sys/types.h>
 #endif
@@ -1232,7 +1232,7 @@ zsh_STRUCT_MEMBER([
 ], struct direct, d_stat)
 
 dnl Check IPv6 socket address structure type
-zsh_STRUCT_MEMBER([
+csh_STRUCT_MEMBER([
 #ifdef HAVE_SYS_TYPES_H
 # include <sys/types.h>
 #endif
@@ -1243,10 +1243,10 @@ dnl Check for h_errno external variable
 AH_TEMPLATE([USE_LOCAL_H_ERRNO],
 [Define to 1 if h_errno is not defined by the system.])
 AC_CACHE_CHECK(if we need our own h_errno,
-  zsh_cv_decl_h_errno_use_local,
-  [AC_LINK_IFELSE([AC_LANG_PROGRAM([[]], [[extern int h_errno; h_errno = 0;]])],[zsh_cv_decl_h_errno_use_local=no],[zsh_cv_decl_h_errno_use_local=yes])])
+  csh_cv_decl_h_errno_use_local,
+  [AC_LINK_IFELSE([AC_LANG_PROGRAM([[]], [[extern int h_errno; h_errno = 0;]])],[csh_cv_decl_h_errno_use_local=no],[csh_cv_decl_h_errno_use_local=yes])])
 
-if test x$zsh_cv_decl_h_errno_use_local = xyes; then
+if test x$csh_cv_decl_h_errno_use_local = xyes; then
   AC_DEFINE(USE_LOCAL_H_ERRNO)
 fi
 
@@ -1310,42 +1310,42 @@ AC_CHECK_DECLS([fpurge])
 # isinf() and isnan() can exist as either functions or macros.
 AH_TEMPLATE([HAVE_ISINF],
   [Define to 1 if you have the `isinf' macro or function.])
-AC_CACHE_CHECK([for isinf], zsh_cv_func_isinf,
+AC_CACHE_CHECK([for isinf], csh_cv_func_isinf,
 [AC_LINK_IFELSE([AC_LANG_SOURCE(
 [[#include <math.h>
 int main () { return (isinf(1.0) != 0); }]])],
-  [zsh_cv_func_isinf=yes],
-  [zsh_cv_func_isinf=no])])
-if test x$zsh_cv_func_isinf = xyes; then
+  [csh_cv_func_isinf=yes],
+  [csh_cv_func_isinf=no])])
+if test x$csh_cv_func_isinf = xyes; then
   AC_DEFINE([HAVE_ISINF])
 fi
 
 AH_TEMPLATE([HAVE_ISNAN],
   [Define to 1 if you have the `isnan' macro or function.])
-AC_CACHE_CHECK([for isnan], zsh_cv_func_isnan,
+AC_CACHE_CHECK([for isnan], csh_cv_func_isnan,
 [AC_LINK_IFELSE([AC_LANG_SOURCE([[
 #include <math.h>
 int main () { return (isnan(1.0) != 0); }]])],
-  [zsh_cv_func_isnan=yes],
-  [zsh_cv_func_isnan=no])])
-if test x$zsh_cv_func_isnan = xyes; then
+  [csh_cv_func_isnan=yes],
+  [csh_cv_func_isnan=no])])
+if test x$csh_cv_func_isnan = xyes; then
   AC_DEFINE([HAVE_ISNAN])
 fi
 
 AH_TEMPLATE([REALPATH_ACCEPTS_NULL],
 [Define if realpath() accepts NULL as its second argument.])
 AC_CACHE_CHECK([if realpath accepts NULL],
-zsh_cv_func_realpath_accepts_null,
+csh_cv_func_realpath_accepts_null,
 [AC_RUN_IFELSE([AC_LANG_PROGRAM([
 #include <stdlib.h>
 #include <limits.h>
 ],[
 return(!realpath("/", (char*)0));
 ])],
-[zsh_cv_func_realpath_accepts_null=yes],
-[zsh_cv_func_realpath_accepts_null=no],
-[zsh_cv_func_realpath_accepts_null=$ac_cv_func_canonicalize_file_name])])
-if test x$zsh_cv_func_realpath_accepts_null = xyes; then
+[csh_cv_func_realpath_accepts_null=yes],
+[csh_cv_func_realpath_accepts_null=no],
+[csh_cv_func_realpath_accepts_null=$ac_cv_func_canonicalize_file_name])])
+if test x$csh_cv_func_realpath_accepts_null = xyes; then
   AC_DEFINE(REALPATH_ACCEPTS_NULL)
 fi
 
@@ -1376,7 +1376,7 @@ dnl  we test for a file that program should create
 AH_TEMPLATE([TGETENT_ACCEPTS_NULL],
 [Define to 1 if tgetent() accepts NULL as a buffer.])
 AC_CACHE_CHECK(if tgetent accepts NULL,
-zsh_cv_func_tgetent_accepts_null,
+csh_cv_func_tgetent_accepts_null,
 [AC_RUN_IFELSE([AC_LANG_SOURCE([[
 #include <fcntl.h>
 int tgetent(char *, char *);
@@ -1395,15 +1395,15 @@ int main()
     return((r1 != r2) || r2 == -1);
 }
 ]])],[if test -f conftest.tgetent; then
-    zsh_cv_func_tgetent_accepts_null=yes
+    csh_cv_func_tgetent_accepts_null=yes
   else
-    zsh_cv_func_tgetent_accepts_null=no
-  fi],[zsh_cv_func_tgetent_accepts_null=no],[zsh_cv_func_tgetent_accepts_null=no])])
-if test x$zsh_cv_func_tgetent_accepts_null = xyes; then
+    csh_cv_func_tgetent_accepts_null=no
+  fi],[csh_cv_func_tgetent_accepts_null=no],[csh_cv_func_tgetent_accepts_null=no])])
+if test x$csh_cv_func_tgetent_accepts_null = xyes; then
   AC_DEFINE(TGETENT_ACCEPTS_NULL)
 fi
 AC_CACHE_CHECK(if tgetent returns 0 on success,
-zsh_cv_func_tgetent_zero_success,
+csh_cv_func_tgetent_zero_success,
 [AC_RUN_IFELSE([AC_LANG_SOURCE([[
 #include <fcntl.h>
 int tgetent(char *, char*);
@@ -1422,13 +1422,13 @@ int main()
     return(r1 == r2);
 }
 ]])],[if test -f conftest.tgetent0; then
-    zsh_cv_func_tgetent_zero_success=yes
+    csh_cv_func_tgetent_zero_success=yes
   else
-    zsh_cv_func_tgetent_zero_success=no
-  fi],[zsh_cv_func_tgetent_zero_success=no],[zsh_cv_func_tgetent_zero_success=no])])
+    csh_cv_func_tgetent_zero_success=no
+  fi],[csh_cv_func_tgetent_zero_success=no],[csh_cv_func_tgetent_zero_success=no])])
 AH_TEMPLATE([TGETENT_SUCCESS],
 [Define to what tgetent() returns on success (0 on HP-UX X/Open curses).])
-if test x$zsh_cv_func_tgetent_zero_success = xyes; then
+if test x$csh_cv_func_tgetent_zero_success = xyes; then
   AC_DEFINE(TGETENT_SUCCESS, 0)
 else
   AC_DEFINE(TGETENT_SUCCESS, 1)
@@ -1460,7 +1460,7 @@ Define if getxattr() etc. require additional MacOS-style arguments)
 if test x$ac_cv_func_getxattr = xyes && test x$ac_cv_header_sys_xattr_h = xyes
 then
   AC_CACHE_CHECK(if getxattr etc. are Linux-like,
-  zsh_cv_getxattr_linux,
+  csh_cv_getxattr_linux,
   [AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#include <sys/types.h>
 #include <sys/xattr.h>]],
   [[
@@ -1469,34 +1469,34 @@ then
   (void)setxattr("", "", "", 0, 0);
   (void)removexattr("", "");
   ]])],
-  [zsh_cv_getxattr_linux=yes],
-  [zsh_cv_getxattr_linux=no])])
+  [csh_cv_getxattr_linux=yes],
+  [csh_cv_getxattr_linux=no])])
 
-  if test x$zsh_cv_getxattr_linux != xyes; then
+  if test x$csh_cv_getxattr_linux != xyes; then
     AC_CACHE_CHECK(if getxattr etc. are MAC-like,
-    zsh_cv_getxattr_mac,
+    csh_cv_getxattr_mac,
     [AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#include <sys/types.h>
 #include <sys/xattr.h>]],
     [[(void)listxattr("", 0, 0, 0);
     (void)getxattr("", "", 0, 0, 0, 0);
     (void)setxattr("", "", "", 0, 0, 0);
     (void)removexattr("", "", 0);]])],
-    [zsh_cv_getxattr_mac=yes],
-    [zsh_cv_getxattr_mac=no])])
+    [csh_cv_getxattr_mac=yes],
+    [csh_cv_getxattr_mac=no])])
 
-    if test x$zsh_cv_getxattr_mac = xyes; then
+    if test x$csh_cv_getxattr_mac = xyes; then
       AC_DEFINE(XATTR_EXTRA_ARGS)
     fi
   fi
 fi
 
 AC_CACHE_CHECK(if getxattr etc. are usable,
-zsh_cv_use_xattr,
-[if test x$zsh_cv_getxattr_linux = xyes || test x$zsh_cv_getxattr_mac = xyes
+csh_cv_use_xattr,
+[if test x$csh_cv_getxattr_linux = xyes || test x$csh_cv_getxattr_mac = xyes
 then
-zsh_cv_use_xattr=yes
+csh_cv_use_xattr=yes
 else
-zsh_cv_use_xattr=no
+csh_cv_use_xattr=no
 fi])
 
 dnl We don't want to use setenv(3) on El Capitan or older OS X because it
@@ -1508,7 +1508,7 @@ case $host_os in
 esac
 
 dnl Where is <signal.h> located?  Needed as input for signals.awk
-AC_CACHE_CHECK(where signal.h is located, zsh_cv_path_signal_h,
+AC_CACHE_CHECK(where signal.h is located, csh_cv_path_signal_h,
 [dnl Look at the output from the preprocessor.
 dnl We should get lines of the form `# 1 "/usr/include/signal.h"'
 dnl The following assumes the real definitions are in a file which
@@ -1553,13 +1553,13 @@ done
 if test "x$SIGNAL_H" = x; then
   AC_MSG_ERROR(SIGNAL MACROS NOT FOUND:  please report to developers)
 fi
-zsh_cv_path_signal_h="$SIGNAL_H"
+csh_cv_path_signal_h="$SIGNAL_H"
 ])
-SIGNAL_H="$zsh_cv_path_signal_h"
+SIGNAL_H="$csh_cv_path_signal_h"
 AC_SUBST(SIGNAL_H)dnl
 
 dnl Where are error names located?  Needed as input for errnames1.awk
-AC_CACHE_CHECK(where error names are located, zsh_cv_path_errno_h,
+AC_CACHE_CHECK(where error names are located, csh_cv_path_errno_h,
 [dnl Look at the output from the preprocessor.
 dnl We should get lines of the form `# 1 "/usr/include/errno.h"'
 dnl The following assumes the real definitions are in a file which
@@ -1594,47 +1594,47 @@ done
 if test x"$ERRNO_H" = x; then
   AC_MSG_ERROR(ERROR MACROS NOT FOUND:  please report to developers)
 fi
-zsh_cv_path_errno_h="$ERRNO_H"
+csh_cv_path_errno_h="$ERRNO_H"
 ])
-ERRNO_H="$zsh_cv_path_errno_h"
+ERRNO_H="$csh_cv_path_errno_h"
 AC_SUBST(ERRNO_H)dnl
 
-AC_CACHE_CHECK(location of curses header, zsh_cv_path_curses_header,
-[if test x$zsh_cv_ignore_ncurses = xyes; then
+AC_CACHE_CHECK(location of curses header, csh_cv_path_curses_header,
+[if test x$csh_cv_ignore_ncurses = xyes; then
   if test x$ac_cv_header_curses_h = xyes; then
-    zsh_cv_path_curses_header=curses.h
+    csh_cv_path_curses_header=curses.h
   else
-    zsh_cv_path_curses_header=none
+    csh_cv_path_curses_header=none
   fi
 elif test x$ac_cv_header_ncursesw_ncurses_h = xyes; then
-  zsh_cv_path_curses_header=ncursesw/ncurses.h
+  csh_cv_path_curses_header=ncursesw/ncurses.h
 elif test x$ac_cv_header_ncurses_ncurses_h = xyes; then
-  zsh_cv_path_curses_header=ncurses/ncurses.h
+  csh_cv_path_curses_header=ncurses/ncurses.h
 elif test x$ac_cv_header_ncurses_h = xyes; then
-  zsh_cv_path_curses_header=ncurses.h
+  csh_cv_path_curses_header=ncurses.h
 elif test x$ac_cv_header_curses_h = xyes; then
-  zsh_cv_path_curses_header=curses.h
+  csh_cv_path_curses_header=curses.h
 else
-  zsh_cv_path_curses_header=none
+  csh_cv_path_curses_header=none
 fi])
 AH_TEMPLATE([ZSH_HAVE_CURSES_H],
 [Define to 1 if some variant of a curses header can be included])
-if test x$zsh_cv_path_curses_header != xnone; then
+if test x$csh_cv_path_curses_header != xnone; then
   AC_DEFINE(ZSH_HAVE_CURSES_H)
-  ZSH_CURSES_H=$zsh_cv_path_curses_header
+  ZSH_CURSES_H=$csh_cv_path_curses_header
 else
   ZSH_CURSES_H=
 fi
 AC_SUBST(ZSH_CURSES_H)
 
 dnl Where are curses key definitions located?  Need for keypad() mode.
-AC_CACHE_CHECK(where curses key definitions are located, zsh_cv_path_curses_keys_h,
+AC_CACHE_CHECK(where curses key definitions are located, csh_cv_path_curses_keys_h,
 [dnl This is an identical trick to errno.h, except we use ncurses.h
 dnl if we can.
-if test x$zsh_cv_path_curses_header = xnone; then
+if test x$csh_cv_path_curses_header = xnone; then
   echo >nametmp.c
 else
-  echo "#include <$zsh_cv_path_curses_header>" >nametmp.c
+  echo "#include <$csh_cv_path_curses_header>" >nametmp.c
 fi
 
 curses_list="`$CPP $CPPFLAGS nametmp.c |
@@ -1655,9 +1655,9 @@ do
     break
   fi
 done
-zsh_cv_path_curses_keys_h="$CURSES_KEYS_H"
+csh_cv_path_curses_keys_h="$CURSES_KEYS_H"
 ])
-CURSES_KEYS_H="$zsh_cv_path_curses_keys_h"
+CURSES_KEYS_H="$csh_cv_path_curses_keys_h"
 AC_SUBST(CURSES_KEYS_H)dnl
 
 dnl See if there are variants of term.h.  For testing each one
@@ -1675,24 +1675,24 @@ true, true,
 dnl See if term.h is bundled along with the curses library we
 dnl are using.  If this isn't the default system curses, compilation
 dnl could barf unless we include from the right subdirectory.
-AC_CACHE_CHECK(where term.h is located, zsh_cv_path_term_header,
-[case x$zsh_cv_path_curses_header in
+AC_CACHE_CHECK(where term.h is located, csh_cv_path_term_header,
+[case x$csh_cv_path_curses_header in
   xncursesw/*)
   if test x$ac_cv_header_ncursesw_term_h = xyes; then
-    zsh_cv_path_term_header=ncursesw/term.h
+    csh_cv_path_term_header=ncursesw/term.h
   fi
   ;;
   xncurses/*)
   if test x$ac_cv_header_ncurses_term_h = xyes; then
-    zsh_cv_path_term_header=ncurses/term.h
+    csh_cv_path_term_header=ncurses/term.h
   fi
   ;;
 esac
-if test x$zsh_cv_path_term_header = x; then
+if test x$csh_cv_path_term_header = x; then
   if test x$ac_cv_header_term_h = xyes; then
-    zsh_cv_path_term_header=term.h
+    csh_cv_path_term_header=term.h
   else
-    zsh_cv_path_term_header=none
+    csh_cv_path_term_header=none
   fi
 fi])
 
@@ -1713,60 +1713,60 @@ AH_TEMPLATE([HAVE_STRNAMES],
 AH_TEMPLATE([TGOTO_PROTO_MISSING],
 [Define if there is no prototype for the tgoto() terminal function.])
 
-if test x$zsh_cv_path_term_header != xnone; then
+if test x$csh_cv_path_term_header != xnone; then
   AC_DEFINE(ZSH_HAVE_TERM_H)
-  ZSH_TERM_H=$zsh_cv_path_term_header
-  if test x$zsh_cv_path_curses_header != xnone; then
-    term_includes="#include <$zsh_cv_path_curses_header>
-#include <$zsh_cv_path_term_header>"
+  ZSH_TERM_H=$csh_cv_path_term_header
+  if test x$csh_cv_path_curses_header != xnone; then
+    term_includes="#include <$csh_cv_path_curses_header>
+#include <$csh_cv_path_term_header>"
   else
-    term_includes="#include <$zsh_cv_path_term_header>"
+    term_includes="#include <$csh_cv_path_term_header>"
   fi
 
-  AC_CACHE_CHECK(if boolcodes is available, zsh_cv_terminfo_boolcodes,
-  [AC_LINK_IFELSE([AC_LANG_PROGRAM([[$term_includes]], [[char **test = (char **)boolcodes; puts(*test);]])],[zsh_cv_terminfo_boolcodes=yes],[zsh_cv_terminfo_boolcodes=no])])
-  if test x$zsh_cv_terminfo_boolcodes = xyes; then
+  AC_CACHE_CHECK(if boolcodes is available, csh_cv_terminfo_boolcodes,
+  [AC_LINK_IFELSE([AC_LANG_PROGRAM([[$term_includes]], [[char **test = (char **)boolcodes; puts(*test);]])],[csh_cv_terminfo_boolcodes=yes],[csh_cv_terminfo_boolcodes=no])])
+  if test x$csh_cv_terminfo_boolcodes = xyes; then
     AC_DEFINE(HAVE_BOOLCODES)
   fi
 
-  AC_CACHE_CHECK(if numcodes is available, zsh_cv_terminfo_numcodes,
-  [AC_LINK_IFELSE([AC_LANG_PROGRAM([[$term_includes]], [[char **test = (char **)numcodes; puts(*test);]])],[zsh_cv_terminfo_numcodes=yes],[zsh_cv_terminfo_numcodes=no])])
-  if test x$zsh_cv_terminfo_numcodes = xyes; then
+  AC_CACHE_CHECK(if numcodes is available, csh_cv_terminfo_numcodes,
+  [AC_LINK_IFELSE([AC_LANG_PROGRAM([[$term_includes]], [[char **test = (char **)numcodes; puts(*test);]])],[csh_cv_terminfo_numcodes=yes],[csh_cv_terminfo_numcodes=no])])
+  if test x$csh_cv_terminfo_numcodes = xyes; then
     AC_DEFINE(HAVE_NUMCODES)
   fi
 
-  AC_CACHE_CHECK(if strcodes is available, zsh_cv_terminfo_strcodes,
-  [AC_LINK_IFELSE([AC_LANG_PROGRAM([[$term_includes]], [[char **test = (char **)strcodes; puts(*test);]])],[zsh_cv_terminfo_strcodes=yes],[zsh_cv_terminfo_strcodes=no])])
-  if test x$zsh_cv_terminfo_strcodes = xyes; then
+  AC_CACHE_CHECK(if strcodes is available, csh_cv_terminfo_strcodes,
+  [AC_LINK_IFELSE([AC_LANG_PROGRAM([[$term_includes]], [[char **test = (char **)strcodes; puts(*test);]])],[csh_cv_terminfo_strcodes=yes],[csh_cv_terminfo_strcodes=no])])
+  if test x$csh_cv_terminfo_strcodes = xyes; then
     AC_DEFINE(HAVE_STRCODES)
   fi
 
-  AC_CACHE_CHECK(if boolnames is available, zsh_cv_terminfo_boolnames,
-  [AC_LINK_IFELSE([AC_LANG_PROGRAM([[$term_includes]], [[char **test = (char **)boolnames; puts(*test);]])],[zsh_cv_terminfo_boolnames=yes],[zsh_cv_terminfo_boolnames=no])])
-  if test x$zsh_cv_terminfo_boolnames = xyes; then
+  AC_CACHE_CHECK(if boolnames is available, csh_cv_terminfo_boolnames,
+  [AC_LINK_IFELSE([AC_LANG_PROGRAM([[$term_includes]], [[char **test = (char **)boolnames; puts(*test);]])],[csh_cv_terminfo_boolnames=yes],[csh_cv_terminfo_boolnames=no])])
+  if test x$csh_cv_terminfo_boolnames = xyes; then
     AC_DEFINE(HAVE_BOOLNAMES)
   fi
 
-  AC_CACHE_CHECK(if numnames is available, zsh_cv_terminfo_numnames,
-  [AC_LINK_IFELSE([AC_LANG_PROGRAM([[$term_includes]], [[char **test = (char **)numnames; puts(*test);]])],[zsh_cv_terminfo_numnames=yes],[zsh_cv_terminfo_numnames=no])])
-  if test x$zsh_cv_terminfo_numnames = xyes; then
+  AC_CACHE_CHECK(if numnames is available, csh_cv_terminfo_numnames,
+  [AC_LINK_IFELSE([AC_LANG_PROGRAM([[$term_includes]], [[char **test = (char **)numnames; puts(*test);]])],[csh_cv_terminfo_numnames=yes],[csh_cv_terminfo_numnames=no])])
+  if test x$csh_cv_terminfo_numnames = xyes; then
     AC_DEFINE(HAVE_NUMNAMES)
   fi
 
-  AC_CACHE_CHECK(if strnames is available, zsh_cv_terminfo_strnames,
-  [AC_LINK_IFELSE([AC_LANG_PROGRAM([[$term_includes]], [[char **test = (char **)strnames; puts(*test);]])],[zsh_cv_terminfo_strnames=yes],[zsh_cv_terminfo_strnames=no])])
-  if test x$zsh_cv_terminfo_strnames = xyes; then
+  AC_CACHE_CHECK(if strnames is available, csh_cv_terminfo_strnames,
+  [AC_LINK_IFELSE([AC_LANG_PROGRAM([[$term_includes]], [[char **test = (char **)strnames; puts(*test);]])],[csh_cv_terminfo_strnames=yes],[csh_cv_terminfo_strnames=no])])
+  if test x$csh_cv_terminfo_strnames = xyes; then
     AC_DEFINE(HAVE_STRNAMES)
   fi
 
   dnl There are apparently defective terminal library headers on some
   dnl versions of Solaris before 11.
-  AC_CACHE_CHECK(if tgoto prototype is missing, zsh_cv_terminfo_tgoto_proto_missing,
+  AC_CACHE_CHECK(if tgoto prototype is missing, csh_cv_terminfo_tgoto_proto_missing,
   [tgoto_includes="$term_includes
 /* guaranteed to clash with any valid tgoto prototype */
 extern void tgoto(int **stuff, float **more_stuff);"
-  AC_LINK_IFELSE([AC_LANG_PROGRAM([[$tgoto_includes]], [[int *stuff; float *more_stuff; tgoto(&stuff, &more_stuff);]])],[zsh_cv_terminfo_tgoto_proto_missing=yes],[zsh_cv_terminfo_tgoto_proto_missing=no])])
-  if test x$zsh_cv_terminfo_tgoto_proto_missing = xyes; then
+  AC_LINK_IFELSE([AC_LANG_PROGRAM([[$tgoto_includes]], [[int *stuff; float *more_stuff; tgoto(&stuff, &more_stuff);]])],[csh_cv_terminfo_tgoto_proto_missing=yes],[csh_cv_terminfo_tgoto_proto_missing=no])])
+  if test x$csh_cv_terminfo_tgoto_proto_missing = xyes; then
     AC_DEFINE(TGOTO_PROTO_MISSING)
   fi
 else
@@ -1779,7 +1779,7 @@ dnl -----------------------------------------------------
 dnl Look for the file containing the RLIMIT_* definitions
 dnl -----------------------------------------------------
 dnl CALL FOR MORE (FEWER?) LOCATIONS:  I've just copied the signal checking.
-AC_CACHE_CHECK(where the RLIMIT macros are located,zsh_cv_path_rlimit_h,
+AC_CACHE_CHECK(where the RLIMIT macros are located,csh_cv_path_rlimit_h,
 [dnl Look at the output from the preprocessor.
 dnl Copied from the search for the signal names above.
 echo "#include <sys/resource.h>" >restmp.c
@@ -1805,11 +1805,11 @@ do
   grep '#[ 	]*define[ 	][ 	]*RLIMIT_[A-Z]*[ 	]*[0-9A-Z][0-9]*' $RESOURCE_H > /dev/null && \
   break
 done
-zsh_cv_path_rlimit_h=$RESOURCE_H
+csh_cv_path_rlimit_h=$RESOURCE_H
 if test x$RESOURCE_H = x"/dev/null" && test x$ac_cv_func_getrlimit = xyes; then
   AC_MSG_WARN(RLIMIT MACROS NOT FOUND:  please report to developers)
 fi])
-RLIMITS_INC_H=$zsh_cv_path_rlimit_h
+RLIMITS_INC_H=$csh_cv_path_rlimit_h
 if test "$RLIMITS_INC_H" = "/dev/null"; then
   RLIMITS_INC_H=''
 fi
@@ -1832,16 +1832,16 @@ AH_TEMPLATE([rlim_t],
 [Define to the type used in struct rlimit.])
 DEFAULT_RLIM_T=long
 AC_CACHE_CHECK(if rlim_t is longer than a long,
-zsh_cv_rlim_t_is_longer,
+csh_cv_rlim_t_is_longer,
 [AC_RUN_IFELSE([AC_LANG_SOURCE([[
 #ifdef HAVE_SYS_TIME_H
 #include <sys/time.h>
 #endif
 #include <sys/resource.h>
-int main(){struct rlimit r;return(sizeof(r.rlim_cur) <= sizeof(long));}]])],[zsh_cv_rlim_t_is_longer=yes],[zsh_cv_rlim_t_is_longer=no],[zsh_cv_rlim_t_is_longer=yes])])
-if test x$zsh_cv_rlim_t_is_longer = xyes; then
+int main(){struct rlimit r;return(sizeof(r.rlim_cur) <= sizeof(long));}]])],[csh_cv_rlim_t_is_longer=yes],[csh_cv_rlim_t_is_longer=no],[csh_cv_rlim_t_is_longer=yes])])
+if test x$csh_cv_rlim_t_is_longer = xyes; then
   AC_CACHE_CHECK(if rlim_t is a quad,
-  zsh_cv_rlim_t_is_quad_t,
+  csh_cv_rlim_t_is_quad_t,
   [AC_RUN_IFELSE([AC_LANG_SOURCE([[
 #ifdef HAVE_SYS_TIME_H
 #include <sys/time.h>
@@ -1854,8 +1854,8 @@ int main() {
   r.rlim_cur = 0;
   sprintf(buf, "%qd", r.rlim_cur);
   return(strcmp(buf, "0"));
-}]])],[zsh_cv_rlim_t_is_quad_t=yes],[zsh_cv_rlim_t_is_quad_t=no],[zsh_cv_rlim_t_is_quad_t=no])])
-  if test x$zsh_cv_rlim_t_is_quad_t = xyes; then
+}]])],[csh_cv_rlim_t_is_quad_t=yes],[csh_cv_rlim_t_is_quad_t=no],[csh_cv_rlim_t_is_quad_t=no])])
+  if test x$csh_cv_rlim_t_is_quad_t = xyes; then
     AC_DEFINE(RLIM_T_IS_QUAD_T)
     DEFAULT_RLIM_T=quad_t
   else
@@ -1864,27 +1864,27 @@ int main() {
   fi
 else
   AC_CACHE_CHECK(if the rlim_t is unsigned,
-  zsh_cv_type_rlim_t_is_unsigned,
+  csh_cv_type_rlim_t_is_unsigned,
   [AC_RUN_IFELSE([AC_LANG_SOURCE([[
 #ifdef HAVE_SYS_TIME_H
 #include <sys/time.h>
 #endif
 #include <sys/resource.h>
-  int main(){struct rlimit r;r.rlim_cur=-1;return(r.rlim_cur<0);}]])],[zsh_cv_type_rlim_t_is_unsigned=yes],[zsh_cv_type_rlim_t_is_unsigned=no],[zsh_cv_type_rlim_t_is_unsigned=no])])
-  if test x$zsh_cv_type_rlim_t_is_unsigned = xyes; then
+  int main(){struct rlimit r;r.rlim_cur=-1;return(r.rlim_cur<0);}]])],[csh_cv_type_rlim_t_is_unsigned=yes],[csh_cv_type_rlim_t_is_unsigned=no],[csh_cv_type_rlim_t_is_unsigned=no])])
+  if test x$csh_cv_type_rlim_t_is_unsigned = xyes; then
     AC_DEFINE(RLIM_T_IS_UNSIGNED)
     DEFAULT_RLIM_T="unsigned $DEFAULT_RLIM_T"
   fi
 fi
 
-AC_CACHE_CHECK(for rlim_t, zsh_cv_type_rlim_t,
+AC_CACHE_CHECK(for rlim_t, csh_cv_type_rlim_t,
 [AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
 #include <sys/types.h>
 #ifdef HAVE_SYS_TIME_H
 #include <sys/time.h>
 #endif
-#include <sys/resource.h>]], [[rlim_t l;]])],[zsh_cv_type_rlim_t=yes],[zsh_cv_type_rlim_t=no])])
-if test x$zsh_cv_type_rlim_t = xno; then
+#include <sys/resource.h>]], [[rlim_t l;]])],[csh_cv_type_rlim_t=yes],[csh_cv_type_rlim_t=no])])
+if test x$csh_cv_type_rlim_t = xno; then
   AC_DEFINE_UNQUOTED(rlim_t, $DEFAULT_RLIM_T)
 fi
 
@@ -1894,36 +1894,36 @@ dnl (they may be enums).  In this case we are not able to do preprocessor
 dnl comparisons and need our tests to determine what values exist and
 dnl if there are clashing definitions.
 
-zsh_LIMIT_PRESENT(RLIMIT_AIO_MEM)
-zsh_LIMIT_PRESENT(RLIMIT_AIO_OPS)
-zsh_LIMIT_PRESENT(RLIMIT_AS)
-zsh_LIMIT_PRESENT(RLIMIT_LOCKS)
-zsh_LIMIT_PRESENT(RLIMIT_MEMLOCK)
-zsh_LIMIT_PRESENT(RLIMIT_NPROC)
-zsh_LIMIT_PRESENT(RLIMIT_NTHR)
-zsh_LIMIT_PRESENT(RLIMIT_NOFILE)
-zsh_LIMIT_PRESENT(RLIMIT_PTHREAD)
-zsh_LIMIT_PRESENT(RLIMIT_THREADS)
-zsh_LIMIT_PRESENT(RLIMIT_RSS)
-zsh_LIMIT_PRESENT(RLIMIT_SBSIZE)
-zsh_LIMIT_PRESENT(RLIMIT_TCACHE)
-zsh_LIMIT_PRESENT(RLIMIT_VMEM)
-zsh_LIMIT_PRESENT(RLIMIT_SIGPENDING)
-zsh_LIMIT_PRESENT(RLIMIT_MSGQUEUE)
-zsh_LIMIT_PRESENT(RLIMIT_NICE)
-zsh_LIMIT_PRESENT(RLIMIT_RTPRIO)
-zsh_LIMIT_PRESENT(RLIMIT_RTTIME)
-zsh_LIMIT_PRESENT(RLIMIT_POSIXLOCKS)
-zsh_LIMIT_PRESENT(RLIMIT_NPTS)
-zsh_LIMIT_PRESENT(RLIMIT_SWAP)
-zsh_LIMIT_PRESENT(RLIMIT_KQUEUES)
-zsh_LIMIT_PRESENT(RLIMIT_UMTXP)
-zsh_LIMIT_PRESENT(RLIMIT_PIPEBUF)
-zsh_LIMIT_PRESENT(RLIMIT_NOVMON)
+csh_LIMIT_PRESENT(RLIMIT_AIO_MEM)
+csh_LIMIT_PRESENT(RLIMIT_AIO_OPS)
+csh_LIMIT_PRESENT(RLIMIT_AS)
+csh_LIMIT_PRESENT(RLIMIT_LOCKS)
+csh_LIMIT_PRESENT(RLIMIT_MEMLOCK)
+csh_LIMIT_PRESENT(RLIMIT_NPROC)
+csh_LIMIT_PRESENT(RLIMIT_NTHR)
+csh_LIMIT_PRESENT(RLIMIT_NOFILE)
+csh_LIMIT_PRESENT(RLIMIT_PTHREAD)
+csh_LIMIT_PRESENT(RLIMIT_THREADS)
+csh_LIMIT_PRESENT(RLIMIT_RSS)
+csh_LIMIT_PRESENT(RLIMIT_SBSIZE)
+csh_LIMIT_PRESENT(RLIMIT_TCACHE)
+csh_LIMIT_PRESENT(RLIMIT_VMEM)
+csh_LIMIT_PRESENT(RLIMIT_SIGPENDING)
+csh_LIMIT_PRESENT(RLIMIT_MSGQUEUE)
+csh_LIMIT_PRESENT(RLIMIT_NICE)
+csh_LIMIT_PRESENT(RLIMIT_RTPRIO)
+csh_LIMIT_PRESENT(RLIMIT_RTTIME)
+csh_LIMIT_PRESENT(RLIMIT_POSIXLOCKS)
+csh_LIMIT_PRESENT(RLIMIT_NPTS)
+csh_LIMIT_PRESENT(RLIMIT_SWAP)
+csh_LIMIT_PRESENT(RLIMIT_KQUEUES)
+csh_LIMIT_PRESENT(RLIMIT_UMTXP)
+csh_LIMIT_PRESENT(RLIMIT_PIPEBUF)
+csh_LIMIT_PRESENT(RLIMIT_NOVMON)
 
-zsh_LIMITS_EQUAL(VMEM, vmem, RSS, rss)
-zsh_LIMITS_EQUAL(VMEM, vmem, AS, as)
-zsh_LIMITS_EQUAL(RSS, rss, AS, as)
+csh_LIMITS_EQUAL(VMEM, vmem, RSS, rss)
+csh_LIMITS_EQUAL(VMEM, vmem, AS, as)
+csh_LIMITS_EQUAL(RSS, rss, AS, as)
 
 dnl --------------------------------------------
 dnl Check for members of struct rusage
@@ -1963,17 +1963,17 @@ esac
 dnl --------------------------------------------
 dnl CHECK FOR DEFAULT PATH (used for command -p)
 dnl --------------------------------------------
-AC_CACHE_VAL(zsh_cv_cs_path,
+AC_CACHE_VAL(csh_cv_cs_path,
 [if getconf _CS_PATH >/dev/null 2>&1; then
-  zsh_cv_cs_path=`getconf _CS_PATH`
+  csh_cv_cs_path=`getconf _CS_PATH`
 elif getconf CS_PATH >/dev/null 2>&1; then
-  zsh_cv_cs_path=`getconf CS_PATH`
+  csh_cv_cs_path=`getconf CS_PATH`
 elif getconf PATH >/dev/null 2>&1; then
-  zsh_cv_cs_path=`getconf PATH`
+  csh_cv_cs_path=`getconf PATH`
 else
-  zsh_cv_cs_path="/bin:/usr/bin"
+  csh_cv_cs_path="/bin:/usr/bin"
 fi])
-AC_DEFINE_UNQUOTED(DEFAULT_PATH, "$zsh_cv_cs_path",
+AC_DEFINE_UNQUOTED(DEFAULT_PATH, "$csh_cv_cs_path",
 [The default path; used when running commands with command -p])
 
 
@@ -1981,18 +1981,18 @@ dnl ----------------------------
 dnl CHECK FOR /dev/fd FILESYSTEM
 dnl ----------------------------
 dnl FreeBSD 5 only supports /dev/fd/0 to /dev/fd/2 without mounting
-dnl a special file system.  As zsh needs arbitrary /dev/fd (typically
+dnl a special file system.  As csh needs arbitrary /dev/fd (typically
 dnl >10) for its own use, we need to make sure higher fd's are available.
 dnl Since we're using the shell, we're restricted to 0 to 9 but 3 should
 dnl be good enough.
 AH_TEMPLATE([PATH_DEV_FD],
 [Define to the path of the /dev/fd filesystem.])
-AC_CACHE_CHECK(for /dev/fd filesystem, zsh_cv_sys_path_dev_fd,
-[for zsh_cv_sys_path_dev_fd in /proc/self/fd /dev/fd no; do
-   test x`echo ok|(cat $zsh_cv_sys_path_dev_fd/3 3<&0 2>/dev/null;)` = xok && break
+AC_CACHE_CHECK(for /dev/fd filesystem, csh_cv_sys_path_dev_fd,
+[for csh_cv_sys_path_dev_fd in /proc/self/fd /dev/fd no; do
+   test x`echo ok|(cat $csh_cv_sys_path_dev_fd/3 3<&0 2>/dev/null;)` = xok && break
  done])
-if test x$zsh_cv_sys_path_dev_fd != xno; then
-  AC_DEFINE_UNQUOTED(PATH_DEV_FD, "$zsh_cv_sys_path_dev_fd")
+if test x$csh_cv_sys_path_dev_fd != xno; then
+  AC_DEFINE_UNQUOTED(PATH_DEV_FD, "$csh_cv_sys_path_dev_fd")
 fi
 
 dnl ----------------------------------------------------
@@ -2005,23 +2005,23 @@ dnl Solaris: /proc/self/path/a.out
 AH_TEMPLATE([PROC_SELF_EXE],
 [Define to the path of the symlink to the current executable file.])
 AC_CACHE_CHECK(for symlink to the current executable in /proc,
-zsh_cv_proc_self_exe,
-[for zsh_cv_proc_self_exe in /proc/self/exe /proc/curproc/exe \
+csh_cv_proc_self_exe,
+[for csh_cv_proc_self_exe in /proc/self/exe /proc/curproc/exe \
                              /proc/curproc/file /proc/self/path/a.out no; do
-   test -L $zsh_cv_proc_self_exe && break
+   test -L $csh_cv_proc_self_exe && break
 done])
-if test x$zsh_cv_proc_self_exe != xno; then
-  AC_DEFINE_UNQUOTED(PROC_SELF_EXE, "$zsh_cv_proc_self_exe")
+if test x$csh_cv_proc_self_exe != xno; then
+  AC_DEFINE_UNQUOTED(PROC_SELF_EXE, "$csh_cv_proc_self_exe")
 fi
 
 dnl ---------------------------------
 dnl CHECK FOR RFS SUPERROOT DIRECTORY
 dnl ---------------------------------
-AC_CACHE_CHECK(for RFS superroot directory, zsh_cv_sys_superroot,
-[test -d /../.LOCALROOT && zsh_cv_sys_superroot=yes || zsh_cv_sys_superroot=no])
+AC_CACHE_CHECK(for RFS superroot directory, csh_cv_sys_superroot,
+[test -d /../.LOCALROOT && csh_cv_sys_superroot=yes || csh_cv_sys_superroot=no])
 AH_TEMPLATE([HAVE_SUPERROOT],
 [Define to 1 if you have RFS superroot directory.])
-if test x$zsh_cv_sys_superroot = xyes; then
+if test x$csh_cv_sys_superroot = xyes; then
   AC_DEFINE(HAVE_SUPERROOT)
 fi
 
@@ -2031,14 +2031,14 @@ dnl implementations to work correctly.  Any exceptions should be added
 dnl to the first case.  Currently there are none, hence it is forced
 dnl not to match.
 AC_CACHE_CHECK(whether we should use the native getcwd,
-zsh_cv_use_getcwd,
+csh_cv_use_getcwd,
 [case "${host_cpu}-${host_vendor}-${host_os}" in
-    *NOMATCH*) zsh_cv_use_getcwd=no ;;
-    *) zsh_cv_use_getcwd=yes ;;
+    *NOMATCH*) csh_cv_use_getcwd=no ;;
+    *) csh_cv_use_getcwd=yes ;;
  esac])
 AH_TEMPLATE([USE_GETCWD],
 [Define to 1 if you need to use the native getcwd.])
-if test x$zsh_cv_use_getcwd = xyes; then
+if test x$csh_cv_use_getcwd = xyes; then
   AC_DEFINE(USE_GETCWD)
 fi
 
@@ -2048,7 +2048,7 @@ AH_TEMPLATE([GETCWD_CALLS_MALLOC],
 [Define to 1 if getcwd() calls malloc to allocate memory.])
 if test x$ac_cv_func_getcwd = xyes; then
   AC_CACHE_CHECK(whether getcwd calls malloc to allocate memory,
-  zsh_cv_getcwd_malloc,
+  csh_cv_getcwd_malloc,
   [AC_RUN_IFELSE([AC_LANG_SOURCE([[
 #include <unistd.h>
 #include <string.h>
@@ -2061,8 +2061,8 @@ int main() {
     }
     return 1;
 }
-]])],[zsh_cv_getcwd_malloc=yes],[zsh_cv_getcwd_malloc=no],[zsh_cv_getcwd_malloc=no])])
-  if test x$zsh_cv_getcwd_malloc = xyes; then
+]])],[csh_cv_getcwd_malloc=yes],[csh_cv_getcwd_malloc=no],[csh_cv_getcwd_malloc=no])])
+  if test x$csh_cv_getcwd_malloc = xyes; then
     AC_DEFINE(GETCWD_CALLS_MALLOC)
   fi
 fi
@@ -2082,31 +2082,31 @@ AC_SEARCH_LIBS(prctl,c,AC_DEFINE(HAVE_PRCTL)))
 dnl ----------------------------------------
 dnl CHECK FOR LOCATION OF {U,W}TMP{,X} FILES
 dnl ----------------------------------------
-zsh_PATH_UTMP(utmp)
-zsh_PATH_UTMP(wtmp)
-zsh_PATH_UTMP(utmpx,utx.active)
-zsh_PATH_UTMP(wtmpx)
+csh_PATH_UTMP(utmp)
+csh_PATH_UTMP(wtmp)
+csh_PATH_UTMP(utmpx,utx.active)
+csh_PATH_UTMP(wtmpx)
 
 dnl -------------------
 dnl brk/sbrk PROTOTYPES
 dnl -------------------
 AC_CACHE_CHECK(for brk() prototype in <unistd.h>,
-zsh_cv_header_unistd_h_brk_proto,
+csh_cv_header_unistd_h_brk_proto,
 [AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#include <unistd.h>
-double brk();]], [[int i;]])],[zsh_cv_header_unistd_h_brk_proto=no],[zsh_cv_header_unistd_h_brk_proto=yes])])
+double brk();]], [[int i;]])],[csh_cv_header_unistd_h_brk_proto=no],[csh_cv_header_unistd_h_brk_proto=yes])])
 AH_TEMPLATE([HAVE_BRK_PROTO],
 [Define to 1 if there is a prototype defined for brk() on your system.])
-if test x$zsh_cv_header_unistd_h_brk_proto = xyes; then
+if test x$csh_cv_header_unistd_h_brk_proto = xyes; then
   AC_DEFINE(HAVE_BRK_PROTO)
 fi
 
 AC_CACHE_CHECK(for sbrk() prototype in <unistd.h>,
-zsh_cv_header_unistd_h_sbrk_proto,
+csh_cv_header_unistd_h_sbrk_proto,
 [AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#include <unistd.h>
-double sbrk();]], [[int i;]])],[zsh_cv_header_unistd_h_sbrk_proto=no],[zsh_cv_header_unistd_h_sbrk_proto=yes])])
+double sbrk();]], [[int i;]])],[csh_cv_header_unistd_h_sbrk_proto=no],[csh_cv_header_unistd_h_sbrk_proto=yes])])
 AH_TEMPLATE([HAVE_SBRK_PROTO],
 [Define to 1 if there is a prototype defined for sbrk() on your system.])
-if test x$zsh_cv_header_unistd_h_sbrk_proto = xyes; then
+if test x$csh_cv_header_unistd_h_sbrk_proto = xyes; then
   AC_DEFINE(HAVE_SBRK_PROTO)
 fi
 
@@ -2117,10 +2117,10 @@ AH_TEMPLATE([HAVE_MKNOD_PROTO],
 [Define to 1 if there is a prototype defined for mknod() on your system.])
 if test "$ac_cv_prog_cc_stdc" != no; then
   AC_CACHE_CHECK(for mknod prototype in <sys/stat.h>,
-  zsh_cv_header_sys_stat_h_mknod_proto,
+  csh_cv_header_sys_stat_h_mknod_proto,
   [AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#include <sys/stat.h>
-   int mknod(double x);]], [[int i;]])],[zsh_cv_header_sys_stat_h_mknod_proto=no],[zsh_cv_header_sys_stat_h_mknod_proto=yes])])
-  if test x$zsh_cv_header_sys_stat_h_mknod_proto = xyes; then
+   int mknod(double x);]], [[int i;]])],[csh_cv_header_sys_stat_h_mknod_proto=no],[csh_cv_header_sys_stat_h_mknod_proto=yes])])
+  if test x$csh_cv_header_sys_stat_h_mknod_proto = xyes; then
     AC_DEFINE(HAVE_MKNOD_PROTO)
   fi
 fi
@@ -2129,7 +2129,7 @@ dnl ----------------------------------------
 dnl presence and location of ioctl prototype
 dnl ----------------------------------------
 AC_CACHE_CHECK(for ioctl prototype in <unistd.h> or <termios.h>,
-zsh_cv_header_unistd_h_termios_h_ioctl_proto,
+csh_cv_header_unistd_h_termios_h_ioctl_proto,
 [AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
 #ifdef HAVE_UNISTD_H
 # include <unistd.h>
@@ -2137,26 +2137,26 @@ zsh_cv_header_unistd_h_termios_h_ioctl_proto,
 #ifdef HAVE_TERMIOS_H
 # include <termios.h>
 #endif
-double ioctl();]], [[int i;]])],[zsh_cv_header_unistd_h_termios_h_ioctl_proto=no],[zsh_cv_header_unistd_h_termios_h_ioctl_proto=yes])])
+double ioctl();]], [[int i;]])],[csh_cv_header_unistd_h_termios_h_ioctl_proto=no],[csh_cv_header_unistd_h_termios_h_ioctl_proto=yes])])
 
-if test x$zsh_cv_header_unistd_h_termios_h_ioctl_proto = xno; then
+if test x$csh_cv_header_unistd_h_termios_h_ioctl_proto = xno; then
   AC_CACHE_CHECK(for ioctl prototype in <sys/ioctl.h>,
-  zsh_cv_header_sys_ioctl_h_ioctl_proto,
+  csh_cv_header_sys_ioctl_h_ioctl_proto,
   [AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#include <sys/ioctl.h>
-  double ioctl();]], [[int i;]])],[zsh_cv_header_sys_ioctl_h_ioctl_proto=no],[zsh_cv_header_sys_ioctl_h_ioctl_proto=yes])])
+  double ioctl();]], [[int i;]])],[csh_cv_header_sys_ioctl_h_ioctl_proto=no],[csh_cv_header_sys_ioctl_h_ioctl_proto=yes])])
 else
-  zsh_cv_header_sys_ioctl_h_ioctl_proto=no
+  csh_cv_header_sys_ioctl_h_ioctl_proto=no
 fi
 
 AH_TEMPLATE([HAVE_IOCTL_PROTO],
 [Define to 1 if there is a prototype defined for ioctl() on your system.])
-if test x$zsh_cv_header_unistd_h_termios_h_ioctl_proto = xyes || \
-   test x$zsh_cv_header_sys_ioctl_h_ioctl_proto = xyes; then
+if test x$csh_cv_header_unistd_h_termios_h_ioctl_proto = xyes || \
+   test x$csh_cv_header_sys_ioctl_h_ioctl_proto = xyes; then
   AC_DEFINE(HAVE_IOCTL_PROTO)
 fi
 AH_TEMPLATE([IOCTL_IN_SYS_IOCTL],
 [Define to 1 if we must include <sys/ioctl.h> to get a prototype for ioctl().])
-if test x$zsh_cv_header_sys_ioctl_h_ioctl_proto = xyes; then
+if test x$csh_cv_header_sys_ioctl_h_ioctl_proto = xyes; then
   AC_DEFINE(IOCTL_IN_SYS_IOCTL)
 fi
 
@@ -2165,7 +2165,7 @@ dnl named FIFOs
 dnl -----------
 dnl
 AC_CACHE_CHECK(if named FIFOs work,
-zsh_cv_sys_fifo,
+csh_cv_sys_fifo,
 [AC_RUN_IFELSE([AC_LANG_SOURCE([[
 #include <fcntl.h>
 #include <signal.h>
@@ -2195,11 +2195,11 @@ int main()
     unlink("/tmp/fifo$$");
     return(ret);
 }
-]])],[zsh_cv_sys_fifo=yes],[zsh_cv_sys_fifo=no],[zsh_cv_sys_fifo=yes])
+]])],[csh_cv_sys_fifo=yes],[csh_cv_sys_fifo=no],[csh_cv_sys_fifo=yes])
 ])
 AH_TEMPLATE([HAVE_FIFOS],
 [Define to 1 if system has working FIFOs.])
-if test x$zsh_cv_sys_fifo = xyes; then
+if test x$csh_cv_sys_fifo = xyes; then
   AC_DEFINE(HAVE_FIFOS)
 fi
 
@@ -2207,7 +2207,7 @@ dnl -----------
 dnl check that lseek() correctly reports seekability.
 dnl -----------
 AC_CACHE_CHECK(if lseek() correctly reports seekability,
-zsh_cv_sys_lseek,
+csh_cv_sys_lseek,
 [AC_RUN_IFELSE([AC_LANG_SOURCE([[
 #include <stdio.h>
 #include <sys/types.h>
@@ -2254,11 +2254,11 @@ int main() {
     }
     return 0;
 }
-]])],[zsh_cv_sys_lseek=yes],[zsh_cv_sys_lseek=no],[zsh_cv_sys_lseek=yes])
+]])],[csh_cv_sys_lseek=yes],[csh_cv_sys_lseek=no],[csh_cv_sys_lseek=yes])
 ])
 AH_TEMPLATE([USE_LSEEK],
 [Define to 1 if lseek() can be used for SHIN.])
-if test x$zsh_cv_sys_lseek = xyes; then
+if test x$csh_cv_sys_lseek = xyes; then
   AC_DEFINE(USE_LSEEK)
 fi
 
@@ -2267,7 +2267,7 @@ dnl test for whether link() works
 dnl for instance, BeOS R4.51 doesn't support hard links yet
 dnl -----------
 AC_CACHE_CHECK(if link() works,
-zsh_cv_sys_link,
+csh_cv_sys_link,
 [AC_RUN_IFELSE([AC_LANG_SOURCE([[
 #include <unistd.h>
 #include <fcntl.h>
@@ -2275,8 +2275,8 @@ int main()
 {
     int ret;
     char *tmpfile, *newfile;
-    tmpfile="/tmp/zsh.linktest$$";
-    newfile="/tmp/zsh.linktest2$$";
+    tmpfile="/tmp/csh.linktest$$";
+    newfile="/tmp/csh.linktest2$$";
     unlink(tmpfile);
     unlink(newfile);
     if(creat(tmpfile, 0644) < 0)
@@ -2286,10 +2286,10 @@ int main()
     unlink(newfile);
     return(ret<0);
 }
-]])],[zsh_cv_sys_link=yes],[zsh_cv_sys_link=no],[zsh_cv_sys_link=yes])])
+]])],[csh_cv_sys_link=yes],[csh_cv_sys_link=no],[csh_cv_sys_link=yes])])
 AH_TEMPLATE([HAVE_LINK],
 [Define to 1 if system has working link().])
-if test x$zsh_cv_sys_link = xyes; then
+if test x$csh_cv_sys_link = xyes; then
   AC_DEFINE(HAVE_LINK)
 fi
 
@@ -2297,7 +2297,7 @@ dnl ---------------
 dnl check for the type of third argument of accept
 dnl ---------------
 
-zsh_CHECK_SOCKLEN_T
+csh_CHECK_SOCKLEN_T
 
 dnl ---------------
 dnl Check for pty multiplexer for use in pty module.
@@ -2305,11 +2305,11 @@ dnl We need to open it read/write, so make sure it is writeable.
 dnl Yet another test which won't work when cross-compiling.
 dnl ---------------
 AC_CACHE_CHECK(if your system has /dev/ptmx,
-zsh_cv_have_dev_ptmx,
+csh_cv_have_dev_ptmx,
 [if test -w /dev/ptmx; then
-  zsh_cv_have_dev_ptmx=yes
+  csh_cv_have_dev_ptmx=yes
 else
-  zsh_cv_have_dev_ptmx=no
+  csh_cv_have_dev_ptmx=no
 fi])
 
 dnl --------
@@ -2324,18 +2324,18 @@ dnl these is by defining _GNU_SOURCE.
 dnl -------
 AH_TEMPLATE([USE_DEV_PTMX],
 [Define to 1 if all the kit for using /dev/ptmx for ptys is available.])
-if test x$zsh_cv_have_dev_ptmx = xyes -o x$ac_cv_func_posix_openpt = xyes && \
+if test x$csh_cv_have_dev_ptmx = xyes -o x$ac_cv_func_posix_openpt = xyes && \
    test x$ac_cv_func_grantpt = xyes && \
    test x$ac_cv_func_unlockpt = xyes && \
    test x$ac_cv_func_ptsname = xyes; then
    AC_CACHE_CHECK([if /dev/ptmx is usable],
-   zsh_cv_use_dev_ptmx,
+   csh_cv_use_dev_ptmx,
    [AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#if defined(__linux) || defined(__CYGWIN__)
 #define _GNU_SOURCE 1
 #endif
 #include <stdlib.h>
-int ptsname();]], [[]])],[zsh_cv_use_dev_ptmx=no],[zsh_cv_use_dev_ptmx=yes])])
-   if test x$zsh_cv_use_dev_ptmx = xyes; then
+int ptsname();]], [[]])],[csh_cv_use_dev_ptmx=no],[csh_cv_use_dev_ptmx=yes])])
+   if test x$csh_cv_use_dev_ptmx = xyes; then
      AC_DEFINE(USE_DEV_PTMX)
    fi
 fi
@@ -2347,9 +2347,9 @@ AC_ARG_ENABLE(multibyte,
 AS_HELP_STRING([--enable-multibyte],[support multibyte characters]))
 
 if test "x$enable_multibyte" = xno; then
-  zsh_use_multibyte=no
+  csh_use_multibyte=no
 else
-  AC_CACHE_VAL(zsh_cv_c_unicode_capable,
+  AC_CACHE_VAL(csh_cv_c_unicode_capable,
     [AC_MSG_NOTICE([checking for functions supporting multibyte characters])
      zfuncs_absent=
 dnl
@@ -2367,18 +2367,18 @@ wmemcpy wmemmove wmemset; do
     done
     if test x"$zfuncs_absent" = x; then
       AC_MSG_NOTICE([all functions found, multibyte support enabled])
-      zsh_cv_c_unicode_capable=yes
-      zsh_cv_c_unicode_missing=
+      csh_cv_c_unicode_capable=yes
+      csh_cv_c_unicode_missing=
     else
       # Warns at the end of configure
       AC_MSG_NOTICE([missing functions, multibyte support disabled])
-      zsh_cv_c_unicode_capable=no
-      zsh_cv_c_unicode_missing=$zfuncs_absent
+      csh_cv_c_unicode_capable=no
+      csh_cv_c_unicode_missing=$zfuncs_absent
     fi
    ])
-  zsh_use_multibyte=$zsh_cv_c_unicode_capable
-  if test "x$enable_multibyte" = xyes && test "x$zsh_cv_c_unicode_capable" = xno; then
-    AC_MSG_ERROR([--enable-multibyte requested but required functions are missing:$zsh_cv_c_unicode_missing])
+  csh_use_multibyte=$csh_cv_c_unicode_capable
+  if test "x$enable_multibyte" = xyes && test "x$csh_cv_c_unicode_capable" = xno; then
+    AC_MSG_ERROR([--enable-multibyte requested but required functions are missing:$csh_cv_c_unicode_missing])
   fi
 fi
 
@@ -2399,7 +2399,7 @@ fi])
 AH_TEMPLATE([BROKEN_ISPRINT],
 [Define to 1 if the isprint() function is broken under UTF-8 locale.])
 
-if test x$zsh_use_multibyte = xyes; then
+if test x$csh_use_multibyte = xyes; then
   AC_DEFINE(MULTIBYTE_SUPPORT)
 
   dnl Test if wcwidth() and/or iswprint() is broken for
@@ -2457,9 +2457,9 @@ if test x$zsh_use_multibyte = xyes; then
   "]
 
   AC_CACHE_CHECK(if the wcwidth() and/or iswprint() functions are broken,
-  zsh_cv_c_broken_wcwidth,
-  [AC_RUN_IFELSE([AC_LANG_SOURCE([[$locale_prog]])],[zsh_cv_c_broken_wcwidth=yes],[zsh_cv_c_broken_wcwidth=no],[zsh_cv_c_broken_wcwidth=no])])
-  if test x$zsh_cv_c_broken_wcwidth = xyes; then
+  csh_cv_c_broken_wcwidth,
+  [AC_RUN_IFELSE([AC_LANG_SOURCE([[$locale_prog]])],[csh_cv_c_broken_wcwidth=yes],[csh_cv_c_broken_wcwidth=no],[csh_cv_c_broken_wcwidth=no])])
+  if test x$csh_cv_c_broken_wcwidth = xyes; then
     AC_DEFINE(ENABLE_UNICODE9)
   fi
 
@@ -2486,9 +2486,9 @@ if test x$zsh_use_multibyte = xyes; then
   "]
 
   AC_CACHE_CHECK(if the isprint() function is broken,
-  zsh_cv_c_broken_isprint,
-  [AC_RUN_IFELSE([AC_LANG_SOURCE([[$locale_prog]])],[zsh_cv_c_broken_isprint=yes],[zsh_cv_c_broken_isprint=no],[zsh_cv_c_broken_isprint=no])])
-  if test x$zsh_cv_c_broken_isprint = xyes; then
+  csh_cv_c_broken_isprint,
+  [AC_RUN_IFELSE([AC_LANG_SOURCE([[$locale_prog]])],[csh_cv_c_broken_isprint=yes],[csh_cv_c_broken_isprint=no],[csh_cv_c_broken_isprint=no])])
+  if test x$csh_cv_c_broken_isprint = xyes; then
     AC_DEFINE(BROKEN_ISPRINT)
   fi
 fi
@@ -2511,13 +2511,13 @@ AC_ARG_ENABLE(dynamic-nss,
 	      AS_HELP_STRING([--disable-dynamic-nss],[do not call
 			      functions that will require dynamic NSS
 			      modules]),
-[zsh_cv_c_dynamic_nss=$enableval],
+[csh_cv_c_dynamic_nss=$enableval],
 [])
 
 AH_TEMPLATE([DISABLE_DYNAMIC_NSS],
 [Define to 1 if you want to avoid calling functions that will require
  dynamic NSS modules.])
-if test x$zsh_cv_c_dynamic_nss = xno; then
+if test x$csh_cv_c_dynamic_nss = xno; then
   AC_DEFINE(DISABLE_DYNAMIC_NSS)
 fi
 
@@ -2570,7 +2570,7 @@ AH_TEMPLATE([DYNAMIC_NAME_CLASH_OK],
 if test "x$aixdynamic" = xyes; then
   DL_EXT="${DL_EXT=so}"
   DLLD="${DLLD=$CC}"
-  zsh_cv_func_dlsym_needs_underscore=no
+  csh_cv_func_dlsym_needs_underscore=no
   if test -n "$GCC"; then
     DLLDFLAGS=${DLLDFLAGS=-shared}
   else
@@ -2580,37 +2580,37 @@ if test "x$aixdynamic" = xyes; then
   EXTRA_LDFLAGS=${EXTRA_LDFLAGS=}
   EXPOPT=${LDARG}-bE:
   IMPOPT=${LDARG}-bI:
-  zsh_cv_sys_dynamic_clash_ok="${zsh_cv_sys_dynamic_clash_ok=yes}"
-  zsh_cv_sys_dynamic_rtld_global="${zsh_cv_sys_dynamic_rtld_global=yes}"
-  zsh_cv_sys_dynamic_execsyms="${zsh_cv_sys_dynamic_execsyms=yes}"
-  zsh_cv_sys_dynamic_strip_exe="${zsh_cv_sys_dynamic_strip_exe=yes}"
-  zsh_cv_sys_dynamic_strip_lib="${zsh_cv_sys_dynamic_strip_lib=yes}"
-  zsh_cv_shared_environ="${zsh_cv_shared_environ=yes}"
+  csh_cv_sys_dynamic_clash_ok="${csh_cv_sys_dynamic_clash_ok=yes}"
+  csh_cv_sys_dynamic_rtld_global="${csh_cv_sys_dynamic_rtld_global=yes}"
+  csh_cv_sys_dynamic_execsyms="${csh_cv_sys_dynamic_execsyms=yes}"
+  csh_cv_sys_dynamic_strip_exe="${csh_cv_sys_dynamic_strip_exe=yes}"
+  csh_cv_sys_dynamic_strip_lib="${csh_cv_sys_dynamic_strip_lib=yes}"
+  csh_cv_shared_environ="${csh_cv_shared_environ=yes}"
 elif test "$host_os" = cygwin; then
   DL_EXT="${DL_EXT=dll}"
 ##DLLD="${DLLD=dllwrap}"
   DLLD="${DLLD=$CC}"
 ##DLLDFLAGS="${DLLDFLAGS=--export-all-symbols}"
   DLLDFLAGS=${DLLDFLAGS=-shared -Wl,--export-all-symbols}
-  zsh_cv_func_dlsym_needs_underscore=no
+  csh_cv_func_dlsym_needs_underscore=no
   DLLDFLAGS=${DLLDFLAGS=}
   EXTRA_LDFLAGS=${EXTRA_LDFLAGS=}
-  zsh_cv_sys_dynamic_clash_ok="${zsh_cv_sys_dynamic_clash_ok=no}"
-  zsh_cv_sys_dynamic_rtld_global="${zsh_cv_sys_dynamic_rtld_global=yes}"
-  zsh_cv_sys_dynamic_execsyms="${zsh_cv_sys_dynamic_execsyms=no}"
-  zsh_cv_sys_dynamic_strip_exe="${zsh_cv_sys_dynamic_strip_exe=yes}"
-  zsh_cv_sys_dynamic_strip_lib="${zsh_cv_sys_dynamic_strip_lib=yes}"
+  csh_cv_sys_dynamic_clash_ok="${csh_cv_sys_dynamic_clash_ok=no}"
+  csh_cv_sys_dynamic_rtld_global="${csh_cv_sys_dynamic_rtld_global=yes}"
+  csh_cv_sys_dynamic_execsyms="${csh_cv_sys_dynamic_execsyms=no}"
+  csh_cv_sys_dynamic_strip_exe="${csh_cv_sys_dynamic_strip_exe=yes}"
+  csh_cv_sys_dynamic_strip_lib="${csh_cv_sys_dynamic_strip_lib=yes}"
   #
   # THAT SUCKS! and must be changed
   #
-  zsh_cv_shared_environ="${zsh_cv_shared_environ=yes}"
+  csh_cv_shared_environ="${csh_cv_shared_environ=yes}"
   LINKMODS=LINKMODS
   MOD_EXPORT="__attribute__((__dllexport__))"
   MOD_IMPORT_VARIABLE="__attribute__((__dllimport__))"
   MOD_IMPORT_FUNCTION=
 elif test "x$dynamic" = xyes; then
   AC_CACHE_CHECK(if your system uses ELF binaries,
-   zsh_cv_sys_elf,
+   csh_cv_sys_elf,
    [AC_RUN_IFELSE([AC_LANG_SOURCE([[/* Test for whether ELF binaries are produced */
 #include <fcntl.h>
 #include <unistd.h>
@@ -2624,13 +2624,13 @@ int main(int argc, char *argv[])
 		return(0); /* succeed (yes, it's ELF) */
 	else
 		return(1); /* fail */
-}]])],[zsh_cv_sys_elf=yes],[zsh_cv_sys_elf=no],[zsh_cv_sys_elf=yes])])
+}]])],[csh_cv_sys_elf=yes],[csh_cv_sys_elf=no],[csh_cv_sys_elf=yes])])
 
   # We use [0-9]* in case statements, so need to change quoting
   changequote(, )
 
   DL_EXT="${DL_EXT=so}"
-  if test x$zsh_cv_sys_elf = xyes; then
+  if test x$csh_cv_sys_elf = xyes; then
     case "$host" in
       mips-sni-sysv4*)
         # Forcibly set ld to native compiler to avoid obscure GCC problems
@@ -2698,7 +2698,7 @@ int main(int argc, char *argv[])
     darwin*)      DLLDFLAGS="${DLLDFLAGS=-bundle -flat_namespace -undefined dynamic_lookup}" ;;
     beos*) DLLDFLAGS="${DLLDFLAGS=-nostart}" ;;
     openbsd*)
-      if test x$zsh_cv_sys_elf = xyes; then
+      if test x$csh_cv_sys_elf = xyes; then
 	DLLDFLAGS="${DLLDFLAGS=-shared -fPIC}"
       else
 	case "$host_os" in
@@ -2715,7 +2715,7 @@ int main(int argc, char *argv[])
   case "$host" in
     *-hpux*)  EXTRA_LDFLAGS="${EXTRA_LDFLAGS=-Wl,-E}" ;;
     *openbsd*)
-       if test x$zsh_cv_sys_elf = xyes; then
+       if test x$csh_cv_sys_elf = xyes; then
 	 EXTRA_LDFLAGS="${EXTRA_LDFLAGS=-Wl,-E}"
        fi
     ;;
@@ -2752,18 +2752,18 @@ int main(int argc, char *argv[])
   # Done with our shell code, so restore autotools quoting
   changequote([, ])
 
-AC_CACHE_CHECK(if we can use -rdynamic, zsh_cv_rdynamic_available,
+AC_CACHE_CHECK(if we can use -rdynamic, csh_cv_rdynamic_available,
 [old_LDFLAGS="$LDFLAGS"
 LDFLAGS="$LDFLAGS -rdynamic"
 AC_LINK_IFELSE([AC_LANG_PROGRAM([[]], [[]])],
-  [zsh_cv_rdynamic_available=yes],
-  [zsh_cv_rdynamic_available=no])
+  [csh_cv_rdynamic_available=yes],
+  [csh_cv_rdynamic_available=no])
 LDFLAGS="$old_LDFLAGS"])
-if test x$zsh_cv_rdynamic_available = xyes; then
+if test x$csh_cv_rdynamic_available = xyes; then
   EXTRA_LDFLAGS="${EXTRA_LDFLAGS=-rdynamic}"
 fi
   AC_CACHE_CHECK(if your dlsym() needs a leading underscore,
-   zsh_cv_func_dlsym_needs_underscore,
+   csh_cv_func_dlsym_needs_underscore,
    [echo failed >conftestval && cat >conftest.c <<EOM
 void fred () { }
 EOM
@@ -2776,11 +2776,11 @@ EOM
 #define RTLD_LAZY BIND_DEFERRED
 #define RTLD_GLOBAL DYNAMIC_PATH
 
-char *zsh_gl_sym_addr ;
+char *csh_gl_sym_addr ;
 
 #define dlopen(file,mode) (void *)shl_load((file), (mode), (long) 0)
 #define dlclose(handle) shl_unload((shl_t)(handle))
-#define dlsym(handle,name) (zsh_gl_sym_addr=0,shl_findsym((shl_t *)&(handle),name,TYPE_UNDEFINED,&zsh_gl_sym_addr), (void *)zsh_gl_sym_addr)
+#define dlsym(handle,name) (csh_gl_sym_addr=0,shl_findsym((shl_t *)&(handle),name,TYPE_UNDEFINED,&csh_gl_sym_addr), (void *)csh_gl_sym_addr)
 #define dlerror() 0
 #else
 #ifdef HAVE_DLFCN_H
@@ -2821,41 +2821,41 @@ int main()
     else
         fprintf (f, "no") ;
     return(0);
-}]])],[zsh_cv_func_dlsym_needs_underscore=`cat conftestval`],[zsh_cv_func_dlsym_needs_underscore=failed
-    dynamic=no],[zsh_cv_func_dlsym_needs_underscore=no])])
-  if test "x$zsh_cv_func_dlsym_needs_underscore" = xyes; then
+}]])],[csh_cv_func_dlsym_needs_underscore=`cat conftestval`],[csh_cv_func_dlsym_needs_underscore=failed
+    dynamic=no],[csh_cv_func_dlsym_needs_underscore=no])])
+  if test "x$csh_cv_func_dlsym_needs_underscore" = xyes; then
     AC_DEFINE(DLSYM_NEEDS_UNDERSCORE)
-  elif test "x$zsh_cv_func_dlsym_needs_underscore" != xno; then
+  elif test "x$csh_cv_func_dlsym_needs_underscore" != xno; then
     dnl Do not cache failed value
-    unset zsh_cv_func_dlsym_needs_underscore
+    unset csh_cv_func_dlsym_needs_underscore
   fi
 fi
 
 if test "x$dynamic" = xyes; then
-  zsh_SHARED_VARIABLE([environ], [char **])
-  test "$zsh_cv_shared_environ" = yes || dynamic=no
+  csh_SHARED_VARIABLE([environ], [char **])
+  test "$csh_cv_shared_environ" = yes || dynamic=no
   if test "$ac_cv_func_tgetent" = yes; then
-    zsh_SHARED_FUNCTION([tgetent])
+    csh_SHARED_FUNCTION([tgetent])
   fi
   if test "$ac_cv_func_tigetstr" = yes; then
-    zsh_SHARED_FUNCTION([tigetstr])
+    csh_SHARED_FUNCTION([tigetstr])
   fi
 fi
 
 if test "x$dynamic" = xyes; then
-  zsh_SYS_DYNAMIC_CLASH
-  zsh_SYS_DYNAMIC_GLOBAL
-  RTLD_GLOBAL_OK=$zsh_cv_sys_dynamic_rtld_global
-  zsh_SYS_DYNAMIC_EXECSYMS
-  if test "$zsh_cv_sys_dynamic_execsyms" != yes; then
+  csh_SYS_DYNAMIC_CLASH
+  csh_SYS_DYNAMIC_GLOBAL
+  RTLD_GLOBAL_OK=$csh_cv_sys_dynamic_rtld_global
+  csh_SYS_DYNAMIC_EXECSYMS
+  if test "$csh_cv_sys_dynamic_execsyms" != yes; then
     L=L
   fi
-  zsh_SYS_DYNAMIC_STRIP_EXE
-  zsh_SYS_DYNAMIC_STRIP_LIB
-  if $strip_exeldflags && test "$zsh_cv_sys_dynamic_strip_exe" = yes; then
+  csh_SYS_DYNAMIC_STRIP_EXE
+  csh_SYS_DYNAMIC_STRIP_LIB
+  if $strip_exeldflags && test "$csh_cv_sys_dynamic_strip_exe" = yes; then
     EXELDFLAGS="$EXELDFLAGS -s"
   fi
-  if $strip_libldflags && test "$zsh_cv_sys_dynamic_strip_lib" = yes; then
+  if $strip_libldflags && test "$csh_cv_sys_dynamic_strip_lib" = yes; then
     LIBLDFLAGS="$LIBLDFLAGS -s"
   fi
   if test "$host_os" = cygwin; then
@@ -2886,7 +2886,7 @@ else
   E=N
 fi
 
-if test "x$zsh_cv_sys_dynamic_clash_ok" = xyes; then
+if test "x$csh_cv_sys_dynamic_clash_ok" = xyes; then
   SHORTBOOTNAMES=yes
 else
   SHORTBOOTNAMES=no
@@ -2897,7 +2897,7 @@ AC_SUBST(INSTLIB)dnl
 AC_SUBST(UNINSTLIB)dnl
 
 if test "$host_os" = cygwin; then
-  EXTRAZSHOBJS="$EXTRAZSHOBJS zsh.res.o"
+  EXTRAZSHOBJS="$EXTRAZSHOBJS csh.res.o"
 fi
 
 AC_DEFINE_UNQUOTED(DL_EXT, "$DL_EXT",
@@ -2963,7 +2963,7 @@ echo "#"
 echo "# You will need to run \`config.status --recheck' if you add a new"
 echo "# module."
 echo "#"
-echo "# You should not change the values for the pseudo-module zsh/main,"
+echo "# You should not change the values for the pseudo-module csh/main,"
 echo "# which is the main shell (apart from the functions entry)."
 EOM
 dnl The autoconf macros are only available in configure, not
@@ -3049,7 +3049,7 @@ AH_TOP([/***** begin user configuration section *****/
 #define DEFAULT_FCEDIT "vi"
 
 /* The default prefix for temporary files */
-#define DEFAULT_TMPPREFIX "/tmp/zsh"
+#define DEFAULT_TMPPREFIX "/tmp/csh"
 
 /***** end of user configuration section            *****/
 /***** shouldn't have to change anything below here *****/
@@ -3090,19 +3090,19 @@ for helpfile in `cd ${srcdir} && echo Doc/help/*`; do
   fi
 done
 
-eval "zshbin1=${bindir}"
-eval "zshbin2=${zshbin1}"
-eval "zshman1=${mandir}"
-eval "zshman2=${zshman1}"
-eval "zshinfo1=${infodir}"
-eval "zshinfo2=${zshinfo1}"
-eval "zshfndir1=${fndir}"
-eval "zshfndir2=${zshfndir1}"
+eval "cshbin1=${bindir}"
+eval "cshbin2=${cshbin1}"
+eval "cshman1=${mandir}"
+eval "cshman2=${cshman1}"
+eval "cshinfo1=${infodir}"
+eval "cshinfo2=${cshinfo1}"
+eval "cshfndir1=${fndir}"
+eval "cshfndir2=${cshfndir1}"
 
 echo "
-zsh configuration
+csh configuration
 -----------------
-zsh version               : ${VERSION}
+csh version               : ${VERSION}
 host operating system     : ${host_cpu}-${host_vendor}-${host_os}
 source code location      : ${srcdir}
 compiler                  : ${CC}
@@ -3126,12 +3126,12 @@ gdbm module library flags : ${GDBM_LIBS}
 pcre module library flags : ${PCRE_LIBS}"
 fi
 echo "\
-installation basename     : ${tzsh_name}
-binary install path       : ${zshbin2}
-man page install path     : ${zshman2}
-info install path         : ${zshinfo2}"
-if test "$zshfndir2" != no; then
-  echo "functions install path    : ${zshfndir2}"
+installation basename     : ${tcsh_name}
+binary install path       : ${cshbin2}
+man page install path     : ${cshman2}
+info install path         : ${cshinfo2}"
+if test "$cshfndir2" != no; then
+  echo "functions install path    : ${cshfndir2}"
 fi
 if test "x$additionalfpath" != x; then
   echo "additional fpath entries  : ${additionalfpath}"
@@ -3139,17 +3139,17 @@ fi
 echo "See config.modules for installed modules and functions.
 "
 
-if test x$zsh_use_multibyte != xyes; then
+if test x$csh_use_multibyte != xyes; then
   if test "x$enable_multibyte" = xno; then
     # The user opted out.
     AC_MSG_WARN([You have chosen to build without multibyte support.])
     AC_MSG_WARN([This configuration may not be suitable for production use. It is known to cause errors in 'make test'. We strongly recommend to re-run configure with --enable-multibyte.])
   else
     # Some requisite functions are missing.
-    AC_MSG_WARN([Multibyte support cannot be enabled: some standard library functions are missing: $zsh_cv_c_unicode_missing])
+    AC_MSG_WARN([Multibyte support cannot be enabled: some standard library functions are missing: $csh_cv_c_unicode_missing])
     AC_MSG_WARN([This configuration may not be suitable for production use. It is known to cause errors in 'make test'. If your system provides those functions, we recommend to re-run configure appropriately.])
     # If your system doesn't have those functions, consider patching the
-    # test suite and sending the patch to zsh-workers@ for inclusion.
+    # test suite and sending the patch to csh-workers@ for inclusion.
   fi
 fi
 

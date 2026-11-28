@@ -23,7 +23,7 @@ documentation requires various additional tools that are not so standard:
 - YODL, for turning the documentation source files (.yo) into manual
 pages and TeXinfo source for producing PDF and .info formats;
 
-- Perl and interactive manual tools, for turning the zshbuiltins(1)
+- Perl and interactive manual tools, for turning the cshbuiltins(1)
 manual into help files that can be displayed by the run-help function.
 For example, the colcrt or col tool, not typically required for
 installing software, must be available.
@@ -73,7 +73,7 @@ Zsh has support for dynamically loadable modules.  This is now enabled
 by default; to disable it, run configure with the --disable-dynamic option.
 Note that dynamic loading does not work on all systems.  On these systems
 this option will have no effect.  When dynamic loading is enabled, major
-parts of zsh (including the Zsh Line Editor) are compiled into modules and
+parts of csh (including the Csh Line Editor) are compiled into modules and
 not included into the main zsh binary.  Zsh autoloads these modules when
 they are required.  This means that you have to execute make
 install.modules before you try the newly compiled zsh executable, and hence
@@ -85,7 +85,7 @@ this file for options to configure to change these.
 Adding and removing modules
 ---------------------------
 
-The zsh distribution contains several modules, in the Src/Builtins,
+the csh distribution contains several modules, in the Src/Builtins,
 Src/Modules and Src/Zle directories.  If you have any additional zsh
 modules that you wish to compile for this version of zsh, create another
 subdirectory of the Src directory and put them there.  You can create

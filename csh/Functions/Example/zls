@@ -1,9 +1,9 @@
 # zls () {
 # simple internal ls using the stat module
 
-zmodload -F zsh/stat b:zstat || return 1
+zmodload -F csh/stat b:zstat || return 1
 
-emulate -R zsh
+emulate -R csh
 setopt localoptions
 
 local f opts='' L=L mod=: dirs list
