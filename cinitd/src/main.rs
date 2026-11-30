@@ -104,7 +104,7 @@ fn launch_tty5_shell() {
         return;
     };
 
-    let mut cmd = Command::new("/system/bin/csh");
+    let mut cmd = Command::new("/usr/bin/csh");
     cmd.arg("-f") // sin rc mientras pruebas
         .env_clear()
         .env("TERM", "linux")
@@ -161,7 +161,7 @@ fn run_init_loop() -> ! {
 }
 
 fn debug_spawn_matrix() {
-    let csh = "/system/bin/csh";
+    let csh = "/usr/bin/csh";
     let report = |name: &str, r: std::io::Result<std::process::Child>| match r {
         Ok(c) => println!("[dbg] {name}: OK pid {}", c.id()),
         Err(e) => println!("[dbg] {name}: ERR {e}"),
