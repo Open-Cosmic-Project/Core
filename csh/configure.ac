@@ -26,11 +26,11 @@ dnl  support, updates, enhancements, or modifications.
 dnl
 
 AC_INIT
-AC_CONFIG_SRCDIR([Src/csh.h])
+AC_CONFIG_SRCDIR([Src/zsh.h])
 AC_PREREQ([2.69])
 AC_CONFIG_HEADERS([config.h])
 
-33: dnl What version of csh are we building ?
+dnl What version of csh are we building ?
 . ${srcdir}/Config/version.mk
 echo "configuring for csh $VERSION"
 
@@ -1118,7 +1118,7 @@ AC_CHECK_MEMBERS([struct stat.st_atim.tv_nsec,
                   struct stat.st_ctimensec])
 
 dnl Check for struct timezone since some old SCO versions do not define it
-csh_TYPE_EXISTS([
+zsh_TYPE_EXISTS([
 #define _GNU_SOURCE 1
 #ifdef HAVE_SYS_TIME_H
 # include <sys/time.h>
@@ -1126,7 +1126,7 @@ csh_TYPE_EXISTS([
 ], struct timezone)
 
 dnl Check for struct timespec since POSIX only gained it in 2008
-csh_TYPE_EXISTS([
+zsh_TYPE_EXISTS([
 #define _GNU_SOURCE 1
 #ifdef HAVE_SYS_TIME_H
 # include <sys/time.h>
@@ -1134,7 +1134,7 @@ csh_TYPE_EXISTS([
 ], struct timespec)
 
 dnl Check for utmp structures, for watch
-csh_TYPE_EXISTS([
+zsh_TYPE_EXISTS([
 #ifdef HAVE_SYS_TYPES_H
 # include <sys/types.h>
 #endif
@@ -1142,7 +1142,7 @@ csh_TYPE_EXISTS([
 # include <utmp.h>
 #endif
 ], struct utmp)
-csh_TYPE_EXISTS([
+zsh_TYPE_EXISTS([
 #ifdef HAVE_SYS_TYPES_H
 # include <sys/types.h>
 #endif
@@ -1152,7 +1152,7 @@ csh_TYPE_EXISTS([
 ], struct utmpx)
 
 dnl Check contents of utmp structures
-csh_STRUCT_MEMBER([
+zsh_STRUCT_MEMBER([
 #ifdef HAVE_SYS_TYPES_H
 # include <sys/types.h>
 #endif
@@ -1160,7 +1160,7 @@ csh_STRUCT_MEMBER([
 # include <utmp.h>
 #endif
 ], struct utmp, ut_host)
-csh_STRUCT_MEMBER([
+zsh_STRUCT_MEMBER([
 #ifdef HAVE_SYS_TYPES_H
 # include <sys/types.h>
 #endif
@@ -1168,7 +1168,7 @@ csh_STRUCT_MEMBER([
 # include <utmpx.h>
 #endif
 ], struct utmpx, ut_host)
-csh_STRUCT_MEMBER([
+zsh_STRUCT_MEMBER([
 #ifdef HAVE_SYS_TYPES_H
 # include <sys/types.h>
 #endif
@@ -1176,7 +1176,7 @@ csh_STRUCT_MEMBER([
 # include <utmpx.h>
 #endif
 ], struct utmpx, ut_xtime)
-csh_STRUCT_MEMBER([
+zsh_STRUCT_MEMBER([
 #ifdef HAVE_SYS_TYPES_H
 # include <sys/types.h>
 #endif
@@ -1186,7 +1186,7 @@ csh_STRUCT_MEMBER([
 ], struct utmpx, ut_tv)
 
 dnl Check for inode numbers in directory entry structures
-csh_STRUCT_MEMBER([
+zsh_STRUCT_MEMBER([
 #ifdef HAVE_SYS_TYPES_H
 # include <sys/types.h>
 #endif
@@ -1194,7 +1194,7 @@ csh_STRUCT_MEMBER([
 # include <dirent.h>
 #endif
 ], struct dirent, d_ino)
-csh_STRUCT_MEMBER([
+zsh_STRUCT_MEMBER([
 #ifdef HAVE_SYS_TYPES_H
 # include <sys/types.h>
 #endif
@@ -1202,7 +1202,7 @@ csh_STRUCT_MEMBER([
 # include <dirent.h>
 #endif
 ], struct dirent, d_stat)
-csh_STRUCT_MEMBER([
+zsh_STRUCT_MEMBER([
 #ifdef HAVE_SYS_TYPES_H
 # include <sys/types.h>
 #endif
@@ -1216,7 +1216,7 @@ csh_STRUCT_MEMBER([
 # include <ndir.h>
 #endif
 ], struct direct, d_ino)
-csh_STRUCT_MEMBER([
+zsh_STRUCT_MEMBER([
 #ifdef HAVE_SYS_TYPES_H
 # include <sys/types.h>
 #endif
@@ -1232,7 +1232,7 @@ csh_STRUCT_MEMBER([
 ], struct direct, d_stat)
 
 dnl Check IPv6 socket address structure type
-csh_STRUCT_MEMBER([
+zsh_STRUCT_MEMBER([
 #ifdef HAVE_SYS_TYPES_H
 # include <sys/types.h>
 #endif
@@ -1894,36 +1894,36 @@ dnl (they may be enums).  In this case we are not able to do preprocessor
 dnl comparisons and need our tests to determine what values exist and
 dnl if there are clashing definitions.
 
-csh_LIMIT_PRESENT(RLIMIT_AIO_MEM)
-csh_LIMIT_PRESENT(RLIMIT_AIO_OPS)
-csh_LIMIT_PRESENT(RLIMIT_AS)
-csh_LIMIT_PRESENT(RLIMIT_LOCKS)
-csh_LIMIT_PRESENT(RLIMIT_MEMLOCK)
-csh_LIMIT_PRESENT(RLIMIT_NPROC)
-csh_LIMIT_PRESENT(RLIMIT_NTHR)
-csh_LIMIT_PRESENT(RLIMIT_NOFILE)
-csh_LIMIT_PRESENT(RLIMIT_PTHREAD)
-csh_LIMIT_PRESENT(RLIMIT_THREADS)
-csh_LIMIT_PRESENT(RLIMIT_RSS)
-csh_LIMIT_PRESENT(RLIMIT_SBSIZE)
-csh_LIMIT_PRESENT(RLIMIT_TCACHE)
-csh_LIMIT_PRESENT(RLIMIT_VMEM)
-csh_LIMIT_PRESENT(RLIMIT_SIGPENDING)
-csh_LIMIT_PRESENT(RLIMIT_MSGQUEUE)
-csh_LIMIT_PRESENT(RLIMIT_NICE)
-csh_LIMIT_PRESENT(RLIMIT_RTPRIO)
-csh_LIMIT_PRESENT(RLIMIT_RTTIME)
-csh_LIMIT_PRESENT(RLIMIT_POSIXLOCKS)
-csh_LIMIT_PRESENT(RLIMIT_NPTS)
-csh_LIMIT_PRESENT(RLIMIT_SWAP)
-csh_LIMIT_PRESENT(RLIMIT_KQUEUES)
-csh_LIMIT_PRESENT(RLIMIT_UMTXP)
-csh_LIMIT_PRESENT(RLIMIT_PIPEBUF)
-csh_LIMIT_PRESENT(RLIMIT_NOVMON)
+zsh_LIMIT_PRESENT(RLIMIT_AIO_MEM)
+zsh_LIMIT_PRESENT(RLIMIT_AIO_OPS)
+zsh_LIMIT_PRESENT(RLIMIT_AS)
+zsh_LIMIT_PRESENT(RLIMIT_LOCKS)
+zsh_LIMIT_PRESENT(RLIMIT_MEMLOCK)
+zsh_LIMIT_PRESENT(RLIMIT_NPROC)
+zsh_LIMIT_PRESENT(RLIMIT_NTHR)
+zsh_LIMIT_PRESENT(RLIMIT_NOFILE)
+zsh_LIMIT_PRESENT(RLIMIT_PTHREAD)
+zsh_LIMIT_PRESENT(RLIMIT_THREADS)
+zsh_LIMIT_PRESENT(RLIMIT_RSS)
+zsh_LIMIT_PRESENT(RLIMIT_SBSIZE)
+zsh_LIMIT_PRESENT(RLIMIT_TCACHE)
+zsh_LIMIT_PRESENT(RLIMIT_VMEM)
+zsh_LIMIT_PRESENT(RLIMIT_SIGPENDING)
+zsh_LIMIT_PRESENT(RLIMIT_MSGQUEUE)
+zsh_LIMIT_PRESENT(RLIMIT_NICE)
+zsh_LIMIT_PRESENT(RLIMIT_RTPRIO)
+zsh_LIMIT_PRESENT(RLIMIT_RTTIME)
+zsh_LIMIT_PRESENT(RLIMIT_POSIXLOCKS)
+zsh_LIMIT_PRESENT(RLIMIT_NPTS)
+zsh_LIMIT_PRESENT(RLIMIT_SWAP)
+zsh_LIMIT_PRESENT(RLIMIT_KQUEUES)
+zsh_LIMIT_PRESENT(RLIMIT_UMTXP)
+zsh_LIMIT_PRESENT(RLIMIT_PIPEBUF)
+zsh_LIMIT_PRESENT(RLIMIT_NOVMON)
 
-csh_LIMITS_EQUAL(VMEM, vmem, RSS, rss)
-csh_LIMITS_EQUAL(VMEM, vmem, AS, as)
-csh_LIMITS_EQUAL(RSS, rss, AS, as)
+zsh_LIMITS_EQUAL(VMEM, vmem, RSS, rss)
+zsh_LIMITS_EQUAL(VMEM, vmem, AS, as)
+zsh_LIMITS_EQUAL(RSS, rss, AS, as)
 
 dnl --------------------------------------------
 dnl Check for members of struct rusage
@@ -2082,10 +2082,10 @@ AC_SEARCH_LIBS(prctl,c,AC_DEFINE(HAVE_PRCTL)))
 dnl ----------------------------------------
 dnl CHECK FOR LOCATION OF {U,W}TMP{,X} FILES
 dnl ----------------------------------------
-csh_PATH_UTMP(utmp)
-csh_PATH_UTMP(wtmp)
-csh_PATH_UTMP(utmpx,utx.active)
-csh_PATH_UTMP(wtmpx)
+zsh_PATH_UTMP(utmp)
+zsh_PATH_UTMP(wtmp)
+zsh_PATH_UTMP(utmpx,utx.active)
+zsh_PATH_UTMP(wtmpx)
 
 dnl -------------------
 dnl brk/sbrk PROTOTYPES
@@ -2297,7 +2297,7 @@ dnl ---------------
 dnl check for the type of third argument of accept
 dnl ---------------
 
-csh_CHECK_SOCKLEN_T
+zsh_CHECK_SOCKLEN_T
 
 dnl ---------------
 dnl Check for pty multiplexer for use in pty module.
@@ -2832,26 +2832,26 @@ int main()
 fi
 
 if test "x$dynamic" = xyes; then
-  csh_SHARED_VARIABLE([environ], [char **])
+  zsh_SHARED_VARIABLE([environ], [char **])
   test "$csh_cv_shared_environ" = yes || dynamic=no
   if test "$ac_cv_func_tgetent" = yes; then
-    csh_SHARED_FUNCTION([tgetent])
+    zsh_SHARED_FUNCTION([tgetent])
   fi
   if test "$ac_cv_func_tigetstr" = yes; then
-    csh_SHARED_FUNCTION([tigetstr])
+    zsh_SHARED_FUNCTION([tigetstr])
   fi
 fi
 
 if test "x$dynamic" = xyes; then
-  csh_SYS_DYNAMIC_CLASH
-  csh_SYS_DYNAMIC_GLOBAL
+  zsh_SYS_DYNAMIC_CLASH
+  zsh_SYS_DYNAMIC_GLOBAL
   RTLD_GLOBAL_OK=$csh_cv_sys_dynamic_rtld_global
-  csh_SYS_DYNAMIC_EXECSYMS
+  zsh_SYS_DYNAMIC_EXECSYMS
   if test "$csh_cv_sys_dynamic_execsyms" != yes; then
     L=L
   fi
-  csh_SYS_DYNAMIC_STRIP_EXE
-  csh_SYS_DYNAMIC_STRIP_LIB
+  zsh_SYS_DYNAMIC_STRIP_EXE
+  zsh_SYS_DYNAMIC_STRIP_LIB
   if $strip_exeldflags && test "$csh_cv_sys_dynamic_strip_exe" = yes; then
     EXELDFLAGS="$EXELDFLAGS -s"
   fi
