@@ -1995,7 +1995,7 @@ zsh_main(UNUSED(int argc), char **argv)
 	 * the display tidy.
 	 */
 	if (!use_exit_printed)
-	    zerrnam("zsh", (!islogin) ? "use 'exit' to exit."
+	    zerrnam("csh", (!islogin) ? "use 'exit' to exit."
 		    : "use 'logout' to logout.");
     }
 }

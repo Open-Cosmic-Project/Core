@@ -160,7 +160,7 @@ zwarning(const char *cmd, const char *fmt, va_list ap)
 	 * program/script is running.  It's also set in shell functions,
 	 * so test locallevel, too.
 	 */
-	nicezputs((isset(SHINSTDIN) && !locallevel) ? "zsh" : prefix, stderr);
+	nicezputs((isset(SHINSTDIN) && !locallevel) ? "csh" : prefix, stderr);
 	fputc((unsigned char)':', stderr);
     }
 
