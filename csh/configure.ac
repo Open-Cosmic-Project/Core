@@ -1027,35 +1027,35 @@ int main() { return sizeof(ino_t) < 8; }
 
   if test x$enable_largefile != xno -o x$csh_cv_off_t_is_64_bit = xyes \
   -o $csh_cv_ino_t_is_64_bit = yes; then
-    AC_CACHE_CHECK(if compiler has a 64 bit type, csh_cv_64_bit_type,
-    [csh_64_BIT_TYPE(long long, csh_cv_64_bit_type)
-     if test "$csh_cv_64_bit_type" = no; then
-       csh_64_BIT_TYPE(quad_t, csh_cv_64_bit_type)
+    AC_CACHE_CHECK(if compiler has a 64 bit type, zsh_cv_64_bit_type,
+    [zsh_64_BIT_TYPE(long long, zsh_cv_64_bit_type)
+     if test "$zsh_cv_64_bit_type" = no; then
+       zsh_64_BIT_TYPE(quad_t, zsh_cv_64_bit_type)
      fi
-     if test "$csh_cv_64_bit_type" = no; then
-       csh_64_BIT_TYPE(__int64_t, csh_cv_64_bit_type)
+     if test "$zsh_cv_64_bit_type" = no; then
+       zsh_64_BIT_TYPE(__int64_t, zsh_cv_64_bit_type)
      fi
      dnl As a last resort, if we know off_t has 64 bits, use that as
      dnl the 64-bit integer type.  I don't dare try ino_t since there's
      dnl probably nothing to stop that being unsigned.
-     if test "$csh_cv_64_bit_type" = no &&
+     if test "$zsh_cv_64_bit_type" = no &&
         test "$csh_cv_off_t_is_64_bit" = yes; then
-       csh_64_BIT_TYPE(off_t, csh_cv_64_bit_type)
+       zsh_64_BIT_TYPE(off_t, zsh_cv_64_bit_type)
      fi])
-    if test "$csh_cv_64_bit_type" != no; then
-      AC_DEFINE_UNQUOTED(ZSH_64_BIT_TYPE, $csh_cv_64_bit_type)
+    if test "$zsh_cv_64_bit_type" != no; then
+      AC_DEFINE_UNQUOTED(ZSH_64_BIT_TYPE, $zsh_cv_64_bit_type)
 
       dnl Handle cases where unsigned type cannot be simply
       dnl `unsigned ZSH_64_BIT_TYPE'.  More tests may be required.
       AC_CACHE_CHECK(for a corresponding unsigned 64 bit type,
-      csh_cv_64_bit_utype,
-      [csh_64_BIT_TYPE(unsigned $csh_cv_64_bit_type, csh_cv_64_bit_utype,
+      zsh_cv_64_bit_utype,
+      [zsh_64_BIT_TYPE(unsigned $zsh_cv_64_bit_type, zsh_cv_64_bit_utype,
        force)
-       if test "$csh_cv_64_bit_utype" = no; then
-         csh_64_BIT_TYPE(__uint64_t, csh_cv_64_bit_utype)
+       if test "$zsh_cv_64_bit_utype" = no; then
+         zsh_64_BIT_TYPE(__uint64_t, zsh_cv_64_bit_utype)
        fi])
-      if test "$csh_cv_64_bit_utype" != no; then
-        AC_DEFINE_UNQUOTED(ZSH_64_BIT_UTYPE, $csh_cv_64_bit_utype)
+      if test "$zsh_cv_64_bit_utype" != no; then
+        AC_DEFINE_UNQUOTED(ZSH_64_BIT_UTYPE, $zsh_cv_64_bit_utype)
       fi
     fi
   fi
@@ -1064,17 +1064,17 @@ AH_TEMPLATE([ZLONG_IS_LONG_LONG],
 [Define to 1 if the zlong type uses long long int.])
 AH_TEMPLATE([ZLONG_IS_LONG_64],
 [Define to 1 if the zlong type uses 64-bit long int.])
-if test "$csh_cv_64_bit_type" = "long long"; then
+if test "$zsh_cv_64_bit_type" = "long long"; then
   dnl Remember this so we can get (s)printf output right.
   AC_DEFINE(ZLONG_IS_LONG_LONG)
 else
-  if test "$csh_cv_64_bit_type" = "long"; then
+  if test "$zsh_cv_64_bit_type" = "long"; then
       AC_DEFINE(ZLONG_IS_LONG_64)
   fi
 fi
 
 dnl We'll blithely assume (f)printf supports the same types as sprintf.
-AC_CACHE_CHECK(for %lld printf support, csh_cv_printf_has_lld,
+AC_CACHE_CHECK(for %lld printf support, zsh_cv_printf_has_lld,
 [AC_RUN_IFELSE([AC_LANG_SOURCE([[#include <stdio.h>
 #include <string.h>
 int main(int argc, char **argv)
@@ -1087,10 +1087,10 @@ int main(int argc, char **argv)
    }
    return 1;
 }
-]])],[csh_cv_printf_has_lld=yes],[csh_cv_printf_has_lld=no],[csh_cv_printf_has_lld=no])])
+]])],[zsh_cv_printf_has_lld=yes],[zsh_cv_printf_has_lld=no],[zsh_cv_printf_has_lld=no])])
 AH_TEMPLATE(PRINTF_HAS_LLD,
 [Define to 1 if printf and sprintf support %lld for long long.])
-if test x$csh_cv_printf_has_lld = xyes; then
+if test x$zsh_cv_printf_has_lld = xyes; then
   AC_DEFINE(PRINTF_HAS_LLD)
 fi
 
