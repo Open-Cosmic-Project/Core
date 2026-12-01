@@ -30,6 +30,7 @@ fn main() {
 
     // 1. Montar pseudofilesystems básicos si no están montados
     mount_pseudofs();
+    set_hostname();
 
     // 2. Cerrar carga y descarga de módulos tras arranque
     disable_kernel_modules();
@@ -38,7 +39,6 @@ fn main() {
     launch_kernel_root();
 
     // 4. Debug
-    debug_spawn_matrix();
 
     // 4. Lanzar a Tty5 :3 (CSH - Custom Shell)
     launch_tty5_shell();
@@ -160,54 +160,16 @@ fn run_init_loop() -> ! {
     }
 }
 
-fn debug_spawn_matrix() {
-    let csh = "/usr/bin/csh";
-    let report = |name: &str, r: std::io::Result<std::process::Child>| match r {
-        Ok(c) => println!("[dbg] {name}: OK pid {}", c.id()),
-        Err(e) => println!("[dbg] {name}: ERR {e}"),
-    };
 
-    report(
-        "A plano",
-        Command::new(csh).args(["-f", "-c", "true"]).spawn(),
-    );
-
-    report(
-        "B env_clear",
-        Command::new(csh)
-            .args(["-f", "-c", "true"])
-            .env_clear()
-            .env("TERM", "linux")
-            .spawn(),
-    );
-
-    if let Ok(tty) = OpenOptions::new()
-        .read(true)
-        .write(true)
-        .custom_flags(libc::O_NOCTTY)
-        .open("/dev/tty5")
-    {
-        report(
-            "C stdio tty5",
-            Command::new(csh)
-                .args(["-f", "-c", "true"])
-                .stdin(tty.try_clone().unwrap())
-                .stdout(tty.try_clone().unwrap())
-                .stderr(tty.try_clone().unwrap())
-                .spawn(),
-        );
+/// Fija el hostname desde /etc/hostname (por defecto "cosmicos").
+fn set_hostname() {
+    let raw = fs::read_to_string("/etc/hostname").unwrap_or_else(|_| "cosmicos".to_string());
+    let name = raw.trim();
+    // SAFETY: `name` es un buffer válido de `name.len()` bytes durante toda la llamada.
+    let rc = unsafe { libc::sethostname(name.as_ptr().cast::<libc::c_char>(), name.len()) };
+    if rc != 0 {
+        eprintln!("[CinitD] sethostname falló: {}", std::io::Error::last_os_error());
+    } else {
+        println!("[CinitD] hostname = {name}");
     }
-
-    let mut d = Command::new(csh);
-    d.args(["-f", "-c", "true"]);
-    // SAFETY: solo setsid() tras fork, async-signal-safe.
-    unsafe {
-        d.pre_exec(|| {
-            if libc::setsid() < 0 {
-                return Err(std::io::Error::last_os_error());
-            }
-            Ok(())
-        });
-    }
-    report("D setsid", d.spawn());
 }
