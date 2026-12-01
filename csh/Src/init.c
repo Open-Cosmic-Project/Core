@@ -494,7 +494,7 @@ parseopts(char *nam, char ***argvp, char *new_opts, char **cmdp,
 		*cmdp = *argv;
 		new_opts[INTERACTIVE] &= 1;
 		if (toplevel)
-		    scriptname = scriptfilename = ztrdup("zsh");
+		    scriptname = scriptfilename = ztrdup("csh");
 	    } else if (**argv == 'o') {
 		if (!*++*argv)
 		    argv++;
@@ -1643,7 +1643,7 @@ source(char *s)
 
     fstack.name = scriptfilename;
     fstack.caller = funcstack ? funcstack->name :
-	dupstring(old_scriptfilename ? old_scriptfilename : "zsh");
+	dupstring(old_scriptfilename ? old_scriptfilename : "csh");
     fstack.flineno = 0;
     fstack.lineno = oldlineno;
     fstack.filename = scriptfilename;
