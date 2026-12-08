@@ -9,23 +9,35 @@
 //! - Cerrar la puerta de módulos del kernel (`sysctl kernel.modules_disabled = 1`).
 //! - Bloqueo de señales y apagado ordenado solo tras instrucción de `kernel.root`.
 
+use cinitd::supervisor::{Config, Supervisor};
+use cinitd::units;
 use nix::errno::Errno;
 use nix::mount::{MsFlags, mount};
-use nix::sys::wait::waitpid;
-use nix::unistd::Pid;
 use std::{
     fs,
     fs::OpenOptions,
     os::fd::AsRawFd,
     os::unix::{fs::OpenOptionsExt, process::CommandExt},
+    path::Path,
     process::{Command, Stdio},
-    time::Duration,
 };
+
+/// Unidades de servicio (TOML). Una por archivo; ver `units.rs`.
+const UNITS_DIR: &str = "/etc/cinit.d";
 
 const VT_ACTIVATE: u64 = 0x5606;
 const VT_WAITACTIVE: u64 = 0x5607;
 
 fn main() {
+    // `cinitd --check-units <dir>`: valida unidades sin arrancar nada (solo fuera de PID 1).
+    if unsafe { libc::getpid() } != 1 {
+        let a: Vec<String> = std::env::args().collect();
+        if a.len() == 3 && a[1] == "--check-units" {
+            std::process::exit(check_units(&a[2]));
+        }
+        eprintln!("cinitd es PID 1; uso fuera de él: cinitd --check-units <carpeta>");
+        std::process::exit(2);
+    }
     println!("[CinitD] Iniciando CosmicOS PID 1...");
 
     // 1. Montar pseudofilesystems básicos si no están montados
@@ -38,13 +50,37 @@ fn main() {
     // 3. Lanzar kernel.root (PID 2 usermode / supervisor)
     launch_kernel_root();
 
-    // 4. Debug
-
     // 4. Lanzar a Tty5 :3 (CSH - Custom Shell)
     launch_tty5_shell();
 
-    // 5. Bucle principal de init (reaping de huérfanos y heartbeat de watchdog)
-    run_init_loop();
+    // 5. Servicios declarativos (/etc/cinit.d) y bucle de supervisión + recolección
+    run_services();
+}
+
+/// Carga las unidades y supervisa para siempre. Una unidad mala no detiene el arranque.
+fn run_services() -> ! {
+    let loaded = units::load_dir(Path::new(UNITS_DIR), Some(0));
+    for p in &loaded.problems {
+        eprintln!("[CinitD] unidad descartada: {p}");
+    }
+    let mut sup = Supervisor::new(loaded.units, Config::default());
+    if let Err(e) = sup.enable_signalfd() {
+        // Sin signalfd el supervisor sigue funcionando, con sondeo corto.
+        eprintln!("[CinitD] signalfd: {e}");
+    }
+    sup.run_forever()
+}
+
+fn check_units(dir: &str) -> i32 {
+    // fuera de PID 1 no hay root garantizado: se acepta el dueño actual
+    let loaded = units::load_dir(Path::new(dir), None);
+    for u in &loaded.units {
+        println!("ok  {:<16} {}", u.name, u.exec.join(" "));
+    }
+    for p in &loaded.problems {
+        eprintln!("MAL {p}");
+    }
+    i32::from(!loaded.problems.is_empty())
 }
 
 fn mount_fs(src: &str, target: &str, fstype: &str, flags: MsFlags) {
@@ -68,6 +104,9 @@ fn mount_pseudofs() {
         MsFlags::MS_NOSUID | MsFlags::MS_NODEV,
     );
     let _ = fs::create_dir_all("/run/cosmic");
+    // cprivd limita memoria/procesos con cgroup v2 y comprueba SELinux por selinuxfs.
+    mount_fs("cgroup2", "/sys/fs/cgroup", "cgroup2", f);
+    mount_fs("selinuxfs", "/sys/fs/selinux", "selinuxfs", MsFlags::MS_NOSUID | MsFlags::MS_NOEXEC);
 }
 
 fn disable_kernel_modules() {
@@ -108,6 +147,7 @@ fn launch_tty5_shell() {
     cmd.arg("-f") // sin rc mientras pruebas
         .env_clear()
         .env("TERM", "linux")
+        .env("TERMINFO", "/usr/share/terminfo") // no depender de la ruta fijada al compilar ncurses
         .env("HOME", "/")
         .env("PATH", "/system/bin:/usr/bin")
         .stdin(i)
@@ -143,23 +183,6 @@ fn launch_tty5_shell() {
         Err(e) => eprintln!("[CinitD] ERROR shell tty5: {e}"),
     }
 }
-
-fn run_init_loop() -> ! {
-    println!("[CinitD] Init listo. Bucle de supervisión y recolección activo.");
-    loop {
-        match waitpid(Pid::from_raw(-1), None) {
-            Ok(st) => println!("[CinitD] hijo terminado: {st:?}"),
-            Err(Errno::EINTR) => {}
-            Err(e) => {
-                if e != Errno::ECHILD {
-                    eprintln!("[CinitD] waitpid: {e}");
-                }
-                std::thread::sleep(Duration::from_secs(1)); // PID 1 nunca sale
-            }
-        }
-    }
-}
-
 
 /// Fija el hostname desde /etc/hostname (por defecto "cosmicos").
 fn set_hostname() {
