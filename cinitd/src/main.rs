@@ -84,19 +84,39 @@ fn check_units(dir: &str) -> i32 {
 }
 
 fn mount_fs(src: &str, target: &str, fstype: &str, flags: MsFlags) {
+    mount_fs_opts(src, target, fstype, flags, None);
+}
+
+fn mount_fs_opts(src: &str, target: &str, fstype: &str, flags: MsFlags, data: Option<&str>) {
     let _ = fs::create_dir_all(target);
-    match mount(Some(src), target, Some(fstype), flags, None::<&str>) {
+    match mount(Some(src), target, Some(fstype), flags, data) {
         Ok(()) | Err(Errno::EBUSY) => {}
         Err(e) => eprintln!("[CinitD] mount {target} ({fstype}): {e}"),
     }
 }
 
+/// Crea `path` con permisos 0700 (solo root).
+fn create_private_dir(path: &str) {
+    use std::os::unix::fs::PermissionsExt;
+    if let Err(e) = fs::create_dir_all(path).and_then(|()| fs::set_permissions(path, fs::Permissions::from_mode(0o700))) {
+        eprintln!("[CinitD] no se pudo preparar {path}: {e}");
+    }
+}
+
 fn mount_pseudofs() {
-    println!("[CinitD] Preparando pseudofilesystems: /proc, /sys, /dev, /run");
+    println!("[CinitD] Preparando pseudofilesystems: /proc, /sys, /dev (devpts), /run");
     let f = MsFlags::MS_NOSUID | MsFlags::MS_NODEV | MsFlags::MS_NOEXEC;
     mount_fs("proc", "/proc", "proc", f);
     mount_fs("sysfs", "/sys", "sysfs", f);
     mount_fs("devtmpfs", "/dev", "devtmpfs", MsFlags::MS_NOSUID);
+    // Pseudo-terminales (terminal gráfica, ssh, scripts con PTY). /dev/ptmx (5,2) abre la instancia montada aquí.
+    mount_fs_opts(
+        "devpts",
+        "/dev/pts",
+        "devpts",
+        MsFlags::MS_NOSUID | MsFlags::MS_NOEXEC,
+        Some("mode=0620,ptmxmode=0666"),
+    );
     mount_fs(
         "tmpfs",
         "/run",
@@ -104,6 +124,9 @@ fn mount_pseudofs() {
         MsFlags::MS_NOSUID | MsFlags::MS_NODEV,
     );
     let _ = fs::create_dir_all("/run/cosmic");
+    // Directorio de ejecución del usuario 0: PhanteonWM y sus clientes crean aquí sus sockets Wayland.
+    create_private_dir("/run/user");
+    create_private_dir("/run/user/0");
     // cprivd limita memoria/procesos con cgroup v2 y comprueba SELinux por selinuxfs.
     mount_fs("cgroup2", "/sys/fs/cgroup", "cgroup2", f);
     mount_fs("selinuxfs", "/sys/fs/selinux", "selinuxfs", MsFlags::MS_NOSUID | MsFlags::MS_NOEXEC);
@@ -149,6 +172,7 @@ fn launch_tty5_shell() {
         .env("TERM", "linux")
         .env("TERMINFO", "/usr/share/terminfo") // no depender de la ruta fijada al compilar ncurses
         .env("HOME", "/")
+        .env("XDG_RUNTIME_DIR", "/run/user/0") // sockets Wayland de PhanteonWM y sus clientes
         .env("PATH", "/system/bin:/usr/bin")
         .stdin(i)
         .stdout(o)
