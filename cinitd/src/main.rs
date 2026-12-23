@@ -9,6 +9,8 @@
 //! - Cerrar la puerta de módulos del kernel (`sysctl kernel.modules_disabled = 1`).
 //! - Bloqueo de señales y apagado ordenado solo tras instrucción de `kernel.root`.
 
+mod users;
+
 use cinitd::supervisor::{Config, Supervisor};
 use cinitd::units;
 use nix::errno::Errno;
@@ -50,8 +52,13 @@ fn main() {
     // 3. Lanzar kernel.root (PID 2 usermode / supervisor)
     launch_kernel_root();
 
-    // 4. Lanzar a Tty5 :3 (CSH - Custom Shell)
-    launch_tty5_shell();
+    // 4. Lanzar a Tty5 :3 (CSH - Custom Shell). Si /etc/cosmic/tty5.user nombra a un usuario, la sesión
+    //    corre como él y root queda detrás de `sudo`; si no, sigue como root.
+    let session = users::session_user();
+    if let Some((u, Err(e))) = session.as_ref().map(|u| (u, users::prepare_dirs(u))) {
+        eprintln!("[CinitD] no se pudieron preparar los directorios de {}: {e}", u.name);
+    }
+    launch_tty5_shell(session.as_ref());
 
     // 5. Servicios declarativos (/etc/cinit.d) y bucle de supervisión + recolección
     run_services();
@@ -146,7 +153,7 @@ fn launch_kernel_root() {
     }
 }
 
-fn launch_tty5_shell() {
+fn launch_tty5_shell(session: Option<&users::User>) {
     // O_NOCTTY: que PID 1 no adopte la tty como terminal de control.
     let tty = match OpenOptions::new()
         .read(true)
@@ -166,23 +173,32 @@ fn launch_tty5_shell() {
         return;
     };
 
+    let (home, runtime) = match session {
+        Some(u) => (u.home.clone(), format!("/run/user/{}", u.uid)),
+        None => ("/".to_string(), "/run/user/0".to_string()),
+    };
     let mut cmd = Command::new("/usr/bin/csh");
     cmd.arg("-f") // sin rc mientras pruebas
         .env_clear()
         .env("TERM", "linux")
         .env("TERMINFO", "/usr/share/terminfo") // no depender de la ruta fijada al compilar ncurses
-        .env("HOME", "/")
-        .env("XDG_RUNTIME_DIR", "/run/user/0") // sockets Wayland de PhanteonWM y sus clientes
+        .env("HOME", &home)
+        .env("XDG_RUNTIME_DIR", &runtime) // sockets Wayland de PhanteonWM y sus clientes
         .env("PATH", "/system/bin:/usr/bin")
         .stdin(i)
         .stdout(o)
         .stderr(e);
+    if let Some(u) = session {
+        cmd.env("USER", &u.name).env("LOGNAME", &u.name).current_dir(&u.home);
+    }
+    // Se calcula antes del fork: tras él no se debe reservar memoria.
+    let drop_to = session.map(|u| (u.uid, u.gid, u.groups.clone()));
 
     // SAFETY: el closure corre tras fork y solo llama a funciones seguras
     // para señales asíncronas (setsid, ioctl) sin reservar memoria; el
     // error se construye con last_os_error (lee errno, no asigna).
     unsafe {
-        cmd.pre_exec(|| {
+        cmd.pre_exec(move || {
             if libc::setsid() < 0 {
                 let e = std::io::Error::last_os_error().raw_os_error().unwrap_or(0);
                 return Err(std::io::Error::from_raw_os_error(1000 + e));
@@ -191,13 +207,20 @@ fn launch_tty5_shell() {
                 let e = std::io::Error::last_os_error().raw_os_error().unwrap_or(0);
                 return Err(std::io::Error::from_raw_os_error(2000 + e));
             }
+            // La tty ya está abierta y es su terminal de control: ahora se deja de ser root.
+            if let Some((uid, gid, groups)) = &drop_to {
+                users::drop_privileges(*uid, *gid, groups)?;
+            }
             Ok(())
         });
     }
 
     match cmd.spawn() {
         Ok(c) => {
-            println!("[CinitD] shell en tty5 (pid {})", c.id());
+            match session {
+                Some(u) => println!("[CinitD] shell en tty5 como {} (pid {})", u.name, c.id()),
+                None => println!("[CinitD] shell en tty5 (pid {})", c.id()),
+            }
             // SAFETY: ioctl de consola virtual sobre un fd válido y abierto.
             unsafe {
                 libc::ioctl(tty.as_raw_fd(), VT_ACTIVATE as _, 5);

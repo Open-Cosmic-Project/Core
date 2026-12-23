@@ -13,3 +13,4 @@ serde_json = { workspace = true }
 nix = { workspace = true }
 log = { workspace = true }
 env_logger = { workspace = true }
+libc = "0.2"
