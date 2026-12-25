@@ -25,6 +25,8 @@ pub enum Permission {
     Gpu,
     /// Habla con el servidor de audio.
     Audio,
+    /// Lee datos descriptivos del hardware (CPU, modelo de la placa, pantallas, GPU, batería). Solo lectura.
+    HardwareInfo,
 }
 
 /// Nombres reconocidos pero todavía sin implementar: no se conceden y se avisa.
@@ -37,6 +39,7 @@ impl Permission {
             "display" => Some(Self::Display),
             "gpu" => Some(Self::Gpu),
             "audio" => Some(Self::Audio),
+            "hardware-info" => Some(Self::HardwareInfo),
             _ => None,
         }
     }
@@ -47,6 +50,7 @@ impl Permission {
             Self::Display => "display",
             Self::Gpu => "gpu",
             Self::Audio => "audio",
+            Self::HardwareInfo => "hardware-info",
         }
     }
 }

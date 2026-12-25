@@ -30,7 +30,7 @@ Sin manifiesto guardado no se lanza (reinstalar con `sps -S <id>`). Las bibliote
 
 ## Permisos que concede hoy
 
-`network`, `display` (socket Wayland), `gpu` (`/dev/dri`), `audio`. Reservados y **no concedidos** todavía:
+`network`, `display` (socket Wayland), `gpu` (`/dev/dri`), `audio`, `hardware-info` (solo lectura: CPU, modelo del device tree, DMI, pantallas, baterías y controladoras de pantalla PCI; resuelve los enlaces de `/sys/class` en cada lanzamiento porque Landlock concede por el inodo real, y no abre `/sys` entero ni los datos de red). Reservados y **no concedidos** todavía:
 `camera`, `microphone`, `storage`, `bluetooth`, `usb`. Cualquier otro nombre: aviso y no se concede.
 
 ## Códigos de salida

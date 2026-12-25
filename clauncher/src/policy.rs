@@ -10,6 +10,8 @@ use std::path::{Path, PathBuf};
 pub struct Host {
     pub home: PathBuf,
     pub vars: BTreeMap<String, String>,
+    /// Carpetas reales de sysfs que `hardware-info` abre (ver `discover_hardware`). Vacío si no hay.
+    pub hw: Vec<PathBuf>,
 }
 
 impl Host {
@@ -35,6 +37,56 @@ pub struct Policy {
 
 fn p(s: &str) -> PathBuf {
     PathBuf::from(s)
+}
+
+/// Lo que `hardware-info` abre siempre: CPU y el modelo que declara el device tree. Archivos concretos, no `/sys`.
+const HW_STATIC: [&str; 3] = [
+    "/sys/devices/system/cpu",
+    "/sys/firmware/devicetree/base/model",
+    "/sys/firmware/devicetree/base/compatible",
+];
+
+/// Landlock concede por el inodo real, y casi todo lo de `/sys/class/*` y `/sys/bus/*` son enlaces simbólicos
+/// hacia `/sys/devices/...`: conceder `/sys/class/drm` no deja leer nada. En vez de abrir `/sys/devices` entero
+/// (MAC de las tarjetas de red, números de serie...), se resuelven los enlaces de lo que sí es descriptivo:
+/// DMI, pantallas (`drm`), baterías y, de PCI, solo las controladoras de pantalla (clase 0x03xxxx).
+/// `sys` es `/sys` (se pasa para poder probar con un árbol falso).
+pub fn discover_hardware(sys: &Path) -> Vec<PathBuf> {
+    fn add(out: &mut Vec<PathBuf>, base: &Path, p: PathBuf) {
+        if let Ok(c) = std::fs::canonicalize(&p)
+            && c.starts_with(base)
+        {
+            out.push(c);
+        }
+    }
+    let mut out: Vec<PathBuf> = vec![];
+    let Ok(base) = std::fs::canonicalize(sys) else { return out };
+    add(&mut out, &base, sys.join("class/dmi/id"));
+    for class in ["class/drm", "class/power_supply"] {
+        if let Ok(rd) = std::fs::read_dir(sys.join(class)) {
+            for e in rd.flatten() {
+                add(&mut out, &base, e.path());
+            }
+        }
+    }
+    if let Ok(rd) = std::fs::read_dir(sys.join("bus/pci/devices")) {
+        for e in rd.flatten() {
+            let is_display = std::fs::read_to_string(e.path().join("class")).map(|c| c.trim().starts_with("0x03")).unwrap_or(false);
+            if is_display {
+                add(&mut out, &base, e.path());
+            }
+        }
+    }
+    // Para listar (`ls /sys/class/drm`, `/sys/bus/pci/devices`) hay que poder leer el directorio mismo; sus
+    // entradas son enlaces y no dan acceso a nada más que lo ya resuelto arriba.
+    for listing in ["class/drm", "class/power_supply", "bus/pci/devices"] {
+        add(&mut out, &base, sys.join(listing));
+    }
+    out.sort();
+    out.dedup();
+    let all = out.clone();
+    out.retain(|p| !all.iter().any(|q| q != p && p.starts_with(q)));
+    out
 }
 
 /// Variables del entorno de quien invoca que se dejan pasar. Todo lo demás se descarta
@@ -94,6 +146,10 @@ pub fn build(spec: &LaunchSpec, root: &Path, host: &Host) -> Policy {
             Permission::Gpu => {
                 pol.dev.push(p("/dev/dri"));
                 pol.ro.extend(["/sys/dev/char", "/sys/devices", "/sys/class/drm", "/etc/vulkan", "/etc/glvnd", "/etc/OpenCL"].map(p));
+            }
+            Permission::HardwareInfo => {
+                pol.ro.extend(HW_STATIC.map(p));
+                pol.ro.extend(host.hw.iter().cloned());
             }
             Permission::Audio => {
                 if let Some(x) = &xdg {
@@ -159,7 +215,7 @@ mod tests {
         ] {
             vars.insert(k.into(), v.into());
         }
-        Host { home: "/home/u".into(), vars }
+        Host { home: "/home/u".into(), vars, hw: vec![] }
     }
 
     fn has(v: &[PathBuf], s: &str) -> bool {
@@ -206,6 +262,63 @@ mod tests {
         assert_eq!(env["PATH"], "/usr/apps/bin:/usr/bin");
         assert_eq!(env["WAYLAND_DISPLAY"], "wayland-1");
         assert_eq!(env["COSMIC_APP_KIND"], "tool");
+    }
+
+    #[test]
+    fn hardware_info_abre_solo_lectura_y_rutas_concretas() {
+        let mut h = host();
+        h.hw = vec!["/sys/devices/pci0000:00/0000:00:01.0".into()];
+        let pol = build(&spec_with(r#"["hardware-info"]"#, "tool"), Path::new("/"), &h);
+        for r in ["/sys/devices/system/cpu", "/sys/firmware/devicetree/base/model", "/sys/devices/pci0000:00/0000:00:01.0"] {
+            assert!(pol.ro.contains(&PathBuf::from(r)), "falta {r}");
+        }
+        for malo in ["/sys", "/sys/devices", "/sys/class", "/sys/class/net", "/sys/bus"] {
+            assert!(!pol.ro.contains(&PathBuf::from(malo)) && !pol.rw.contains(&PathBuf::from(malo)), "no debía abrir {malo}");
+        }
+        assert!(!pol.network && pol.dev.iter().all(|d| !d.starts_with("/dev/dri")), "no implica red ni GPU");
+        let sin = build(&spec_with("[]", "tool"), Path::new("/"), &h);
+        assert!(sin.ro.iter().all(|r| !r.starts_with("/sys")), "sin el permiso no se ve /sys: {:?}", sin.ro);
+    }
+
+    #[test]
+    fn descubre_pantallas_baterias_y_solo_gpus_de_pci() {
+        use std::os::unix::fs::symlink;
+        let sys = std::env::temp_dir().join(format!("clauncher-sysfs-{}", std::process::id()));
+        let w = |p: &str, c: &str| {
+            let f = sys.join(p);
+            std::fs::create_dir_all(f.parent().unwrap()).unwrap();
+            std::fs::write(f, c).unwrap();
+        };
+        w("devices/pci0000:00/0000:00:01.0/class", "0x030000\n"); // GPU
+        w("devices/pci0000:00/0000:00:02.0/class", "0x020000\n"); // tarjeta de red: NO
+        w("devices/pci0000:00/0000:00:02.0/net/eth0/address", "52:54:00:12:34:56\n");
+        w("devices/pci0000:00/0000:00:01.0/virtio0/drm/card0/dev", "226:0\n");
+        w("devices/pci0000:00/0000:00:01.0/virtio0/drm/card0/card0-Virtual-1/modes", "1024x768\n");
+        w("devices/LNXSYSTM:00/BAT0/capacity", "80\n");
+        w("devices/virtual/dmi/id/product_name", "demo\n");
+        for d in ["class/drm", "class/power_supply", "class/dmi", "bus/pci/devices"] {
+            std::fs::create_dir_all(sys.join(d)).unwrap();
+        }
+        symlink("../../devices/pci0000:00/0000:00:01.0/virtio0/drm/card0", sys.join("class/drm/card0")).unwrap();
+        symlink("../../devices/pci0000:00/0000:00:01.0/virtio0/drm/card0/card0-Virtual-1", sys.join("class/drm/card0-Virtual-1")).unwrap();
+        symlink("../../devices/LNXSYSTM:00/BAT0", sys.join("class/power_supply/BAT0")).unwrap();
+        symlink("../../devices/virtual/dmi/id", sys.join("class/dmi/id")).unwrap();
+        symlink("../../../devices/pci0000:00/0000:00:01.0", sys.join("bus/pci/devices/0000:00:01.0")).unwrap();
+        symlink("../../../devices/pci0000:00/0000:00:02.0", sys.join("bus/pci/devices/0000:00:02.0")).unwrap();
+        // un enlace que escapa de /sys no se sigue
+        symlink("/etc", sys.join("class/power_supply/FUERA")).unwrap();
+
+        let base = std::fs::canonicalize(&sys).unwrap();
+        let hw = discover_hardware(&sys);
+        let has = |rel: &str| hw.contains(&base.join(rel));
+        assert!(has("devices/pci0000:00/0000:00:01.0"), "{hw:?}");
+        assert!(has("devices/LNXSYSTM:00/BAT0") && has("devices/virtual/dmi/id"), "{hw:?}");
+        assert!(!has("devices/pci0000:00/0000:00:02.0"), "la tarjeta de red (MAC) no debe abrirse: {hw:?}");
+        assert!(has("class/drm") && has("bus/pci/devices") && has("class/power_supply"), "los directorios para listar: {hw:?}");
+        assert!(!has("class/net") && !has("bus"), "no se abre más de lo necesario: {hw:?}");
+        assert!(hw.iter().all(|p| p.starts_with(&base)), "nada fuera de sysfs: {hw:?}");
+        assert!(!hw.iter().any(|p| p.starts_with(base.join("devices/pci0000:00/0000:00:01.0/virtio0")) && p != &base.join("devices/pci0000:00/0000:00:01.0")), "lo anidado ya está cubierto: {hw:?}");
+        let _ = std::fs::remove_dir_all(&sys);
     }
 
     #[test]

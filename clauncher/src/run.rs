@@ -57,7 +57,7 @@ fn host_from_process(home: Option<&Path>) -> Result<policy::Host> {
     if !home.is_absolute() {
         bail!("--home debe ser una ruta absoluta");
     }
-    Ok(policy::Host { home, vars })
+    Ok(policy::Host { home, vars, hw: policy::discover_hardware(Path::new("/sys")) })
 }
 
 fn load_policy(id: &str, opts: &Options) -> Result<(spec::LaunchSpec, policy::Policy)> {

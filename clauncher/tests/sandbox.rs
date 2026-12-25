@@ -283,3 +283,24 @@ fn explain_no_toca_nada() {
     assert!(t.contains("clase browser") && t.contains("network, gpu") && t.contains("/dev/dri"), "{t}");
     assert!(!fx.home().join(".var").exists(), "explain no crea la carpeta de datos");
 }
+
+#[test]
+fn hardware_info_deja_leer_cpu_pero_no_otras_partes_de_sys() {
+    need_sandbox!();
+    if !Path::new("/sys/devices/system/cpu/online").exists() || !Path::new("/sys/kernel/mm").exists() {
+        eprintln!("SALTADA: este equipo no tiene el sysfs esperado");
+        return;
+    }
+    let fx = Fx::new("hwinfo");
+    let script = "#!/bin/sh\n( cat /sys/devices/system/cpu/online > /dev/null ) 2>/dev/null && echo cpu=yes || echo cpu=no\n\
+( ls /sys/kernel/mm > /dev/null ) 2>/dev/null && echo kernel=yes || echo kernel=no\n\
+( ls /sys/class/net > /dev/null ) 2>/dev/null && echo net=yes || echo net=no\n";
+    fx.install("con", "tool", r#""tool_class":"generic","declared_permissions":["hardware-info"]"#, script);
+    fx.install("sin", "tool", r#""tool_class":"generic""#, script);
+    let con = kv(&fx.run("con"));
+    assert_eq!(con.get("cpu").map(String::as_str), Some("yes"), "{con:?}");
+    assert_eq!(con.get("kernel").map(String::as_str), Some("no"), "hardware-info no abre todo /sys: {con:?}");
+    assert_eq!(con.get("net").map(String::as_str), Some("no"), "ni la lista de interfaces de red: {con:?}");
+    let sin = kv(&fx.run("sin"));
+    assert_eq!(sin.get("cpu").map(String::as_str), Some("no"), "sin el permiso no se lee /sys: {sin:?}");
+}
