@@ -304,3 +304,58 @@ fn hardware_info_deja_leer_cpu_pero_no_otras_partes_de_sys() {
     let sin = kv(&fx.run("sin"));
     assert_eq!(sin.get("cpu").map(String::as_str), Some("no"), "sin el permiso no se lee /sys: {sin:?}");
 }
+
+#[test]
+fn package_list_deja_leer_manifiestos_pero_no_escribir_ni_ver_el_resto_de_sps() {
+    need_sandbox!();
+    let fx = Fx::new("pkglist");
+    std::fs::create_dir_all(fx.root().join("var/lib/sps/sync")).unwrap();
+    std::fs::write(fx.root().join("var/lib/sps/sync/indice"), "x").unwrap();
+    let m = fx.root().join("var/lib/sps/manifests");
+    let sync = fx.root().join("var/lib/sps/sync");
+    let script = format!(
+        "#!/bin/sh\n\
+echo \"cuenta=$(ls {m} 2>/dev/null | wc -l | tr -dc '0-9')\"\n\
+( cat {m}/otra.json > /dev/null ) 2>/dev/null && echo lee=yes || echo lee=no\n\
+( echo x > {m}/nuevo.json ) 2>/dev/null && echo escribe=yes || echo escribe=no\n\
+( rm {m}/otra.json ) 2>/dev/null && echo borra=yes || echo borra=no\n\
+( ls {s} > /dev/null ) 2>/dev/null && echo sync=yes || echo sync=no\n",
+        m = m.display(),
+        s = sync.display()
+    );
+    fx.install("otra", "tool", r#""tool_class":"generic""#, "#!/bin/sh\n");
+    fx.install("con", "tool", r#""tool_class":"generic","declared_permissions":["package-list"]"#, &script);
+    fx.install("sin", "tool", r#""tool_class":"generic""#, &script);
+    let con = kv(&fx.run("con"));
+    assert_eq!(con.get("cuenta").map(String::as_str), Some("3"), "ve los manifiestos instalados: {con:?}");
+    assert_eq!(con.get("lee").map(String::as_str), Some("yes"), "{con:?}");
+    assert_eq!(con.get("escribe").map(String::as_str), Some("no"), "solo lectura: {con:?}");
+    assert_eq!(con.get("borra").map(String::as_str), Some("no"), "no puede borrar manifiestos: {con:?}");
+    assert_eq!(con.get("sync").map(String::as_str), Some("no"), "el resto de /var/lib/sps sigue cerrado: {con:?}");
+    assert!(m.join("otra.json").exists() && !m.join("nuevo.json").exists());
+    let sin = kv(&fx.run("sin"));
+    assert_eq!(sin.get("lee").map(String::as_str), Some("no"), "sin el permiso no se leen: {sin:?}");
+    assert_eq!(sin.get("cuenta").map(String::as_str), Some("0"), "{sin:?}");
+}
+
+#[test]
+fn la_configuracion_por_omision_se_encuentra_dentro_del_paquete() {
+    need_sandbox!();
+    let fx = Fx::new("xdgdirs");
+    let script = "#!/bin/sh\n\
+echo \"cfg=$XDG_CONFIG_DIRS\"\n\
+echo \"leido=$(cat $XDG_CONFIG_DIRS/demo/config.txt 2>/dev/null)\"\n\
+echo \"dato=$(cat ${XDG_DATA_DIRS%%:*}/demo/logo.txt 2>/dev/null)\"\n\
+( echo x > $XDG_CONFIG_DIRS/demo/config.txt ) 2>/dev/null && echo escribe=yes || echo escribe=no\n";
+    let exe = fx.install("util", "tool", r#""tool_class":"generic""#, script);
+    let dir = exe.parent().unwrap().parent().unwrap().to_path_buf();
+    std::fs::create_dir_all(dir.join("etc/xdg/demo")).unwrap();
+    std::fs::create_dir_all(dir.join("share/demo")).unwrap();
+    std::fs::write(dir.join("etc/xdg/demo/config.txt"), "CONFIG_DEL_PAQUETE").unwrap();
+    std::fs::write(dir.join("share/demo/logo.txt"), "DATO_DEL_PAQUETE").unwrap();
+    let o = kv(&fx.run("util"));
+    assert_eq!(o.get("cfg"), Some(&format!("{}/etc/xdg", dir.display())), "{o:?}");
+    assert_eq!(o.get("leido").map(String::as_str), Some("CONFIG_DEL_PAQUETE"), "{o:?}");
+    assert_eq!(o.get("dato").map(String::as_str), Some("DATO_DEL_PAQUETE"), "{o:?}");
+    assert_eq!(o.get("escribe").map(String::as_str), Some("no"), "el paquete es de solo lectura: {o:?}");
+}

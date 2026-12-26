@@ -151,6 +151,10 @@ pub fn build(spec: &LaunchSpec, root: &Path, host: &Host) -> Policy {
                 pol.ro.extend(HW_STATIC.map(p));
                 pol.ro.extend(host.hw.iter().cloned());
             }
+            Permission::PackageList => {
+                // Solo la carpeta de manifiestos verificados (uno por paquete instalado). Nada más de `/var/lib/sps`.
+                pol.ro.push(root.join("var/lib/sps/manifests"));
+            }
             Permission::Audio => {
                 if let Some(x) = &xdg {
                     pol.rw.push(x.join("pipewire-0"));
@@ -175,6 +179,11 @@ pub fn build(spec: &LaunchSpec, root: &Path, host: &Host) -> Policy {
     env.insert("XDG_CACHE_HOME".into(), format!("{d}/.cache"));
     env.insert("XDG_DATA_HOME".into(), format!("{d}/.local/share"));
     env.insert("XDG_STATE_HOME".into(), format!("{d}/.local/state"));
+    // Dominios XDG del paquete: su configuración y datos por omisión viven dentro de su propia carpeta
+    // (`etc/xdg`, `share`), que ya es legible. `XDG_CONFIG_HOME` (en la carpeta de datos) sigue mandando.
+    let inst = spec.install_dir.to_string_lossy();
+    env.insert("XDG_CONFIG_DIRS".into(), format!("{inst}/etc/xdg"));
+    env.insert("XDG_DATA_DIRS".into(), format!("{inst}/share:/usr/share"));
     env.insert("TMPDIR".into(), "/tmp".into());
     env.insert("COSMIC_APP_ID".into(), spec.id.clone());
     env.insert("COSMIC_APP_CLASS".into(), spec.class.clone());
@@ -265,6 +274,24 @@ mod tests {
     }
 
     #[test]
+    fn los_dominios_xdg_apuntan_al_propio_paquete() {
+        for (kind, dir) in [("tool", "/usr/apps/tools/demo"), ("app", "/usr/apps/demo")] {
+            let pol = build(&spec_with("[]", kind), Path::new("/"), &host());
+            let env: BTreeMap<_, _> = pol.env.iter().cloned().collect();
+            assert_eq!(env["XDG_CONFIG_DIRS"], format!("{dir}/etc/xdg"));
+            assert_eq!(env["XDG_DATA_DIRS"], format!("{dir}/share:/usr/share"));
+            // lo que se anuncia ya es legible: la carpeta del paquete se concede entera para leer y ejecutar
+            assert!(pol.exec_ro.contains(&PathBuf::from(dir)), "{:?}", pol.exec_ro);
+        }
+        // lo del anfitrión no se hereda
+        let mut h = host();
+        h.vars.insert("XDG_CONFIG_DIRS".into(), "/home/u/secreto".into());
+        h.vars.insert("XDG_DATA_DIRS".into(), "/home/u/secreto".into());
+        let pol = build(&spec_with("[]", "tool"), Path::new("/"), &h);
+        assert!(pol.env.iter().all(|(_, v)| !v.contains("secreto")), "{:?}", pol.env);
+    }
+
+    #[test]
     fn hardware_info_abre_solo_lectura_y_rutas_concretas() {
         let mut h = host();
         h.hw = vec!["/sys/devices/pci0000:00/0000:00:01.0".into()];
@@ -278,6 +305,22 @@ mod tests {
         assert!(!pol.network && pol.dev.iter().all(|d| !d.starts_with("/dev/dri")), "no implica red ni GPU");
         let sin = build(&spec_with("[]", "tool"), Path::new("/"), &h);
         assert!(sin.ro.iter().all(|r| !r.starts_with("/sys")), "sin el permiso no se ve /sys: {:?}", sin.ro);
+    }
+
+    #[test]
+    fn package_list_abre_solo_la_carpeta_de_manifiestos_en_lectura() {
+        let pol = build(&spec_with(r#"["package-list"]"#, "tool"), Path::new("/"), &host());
+        let m = PathBuf::from("/var/lib/sps/manifests");
+        assert!(pol.ro.contains(&m), "falta {m:?}: {:?}", pol.ro);
+        for malo in ["/var", "/var/lib", "/var/lib/sps", "/var/cache/sps", "/var/lib/sps/sync"] {
+            assert!(!pol.ro.contains(&PathBuf::from(malo)) && !pol.rw.contains(&PathBuf::from(malo)), "no debía abrir {malo}");
+        }
+        assert!(!pol.rw.iter().any(|r| r.starts_with("/var")), "nunca escritura: {:?}", pol.rw);
+        assert!(!pol.network, "no implica red");
+        let sin = build(&spec_with("[]", "tool"), Path::new("/"), &host());
+        assert!(sin.ro.iter().all(|r| !r.starts_with("/var")), "sin el permiso no se ve /var: {:?}", sin.ro);
+        let raiz = build(&spec_with(r#"["package-list"]"#, "tool"), Path::new("/mnt/img"), &host());
+        assert!(raiz.ro.contains(&PathBuf::from("/mnt/img/var/lib/sps/manifests")), "respeta --root: {:?}", raiz.ro);
     }
 
     #[test]

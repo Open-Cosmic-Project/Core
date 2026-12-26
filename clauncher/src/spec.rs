@@ -27,6 +27,8 @@ pub enum Permission {
     Audio,
     /// Lee datos descriptivos del hardware (CPU, modelo de la placa, pantallas, GPU, batería). Solo lectura.
     HardwareInfo,
+    /// Lee la lista de paquetes instalados (`/var/lib/sps/manifests`). Solo lectura.
+    PackageList,
 }
 
 /// Nombres reconocidos pero todavía sin implementar: no se conceden y se avisa.
@@ -40,6 +42,7 @@ impl Permission {
             "gpu" => Some(Self::Gpu),
             "audio" => Some(Self::Audio),
             "hardware-info" => Some(Self::HardwareInfo),
+            "package-list" => Some(Self::PackageList),
             _ => None,
         }
     }
@@ -51,6 +54,7 @@ impl Permission {
             Self::Gpu => "gpu",
             Self::Audio => "audio",
             Self::HardwareInfo => "hardware-info",
+            Self::PackageList => "package-list",
         }
     }
 }

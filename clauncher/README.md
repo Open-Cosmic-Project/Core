@@ -21,7 +21,7 @@ Sin manifiesto guardado no se lanza (reinstalar con `sps -S <id>`). Las bibliote
 2. Dentro: montaje privado, `/proc` propio (solo ve sus procesos), `/tmp` tmpfs privado, hostname `app-<id>`.
 3. Un init mínimo (PID 1 del namespace) reenvía señales y recoge zombis; al salir mata todo lo que quede.
 4. `chdir` a `~/.var/capps/<id>` (0700), `umask 077`, entorno de lista blanca (nunca `LD_*`),
-   `HOME` y `XDG_*_HOME` dentro de esa carpeta.
+   `HOME` y `XDG_*_HOME` dentro de esa carpeta. `XDG_CONFIG_DIRS` y `XDG_DATA_DIRS` apuntan a `etc/xdg` y `share` del propio paquete (más `/usr/share`), así que la configuración y los datos por omisión viajan dentro del `.sps`.
 5. `no_new_privs`, **Landlock** (lectura/ejecución del sistema y del propio paquete; escritura solo en su
    carpeta de datos y `/tmp`; sin acceso a las demás apps ni a `/etc` salvo lo mínimo; TCP denegado sin
    `network`; sockets abstractos y señales hacia fuera denegados), capabilities y bounding set en cero y
@@ -30,7 +30,7 @@ Sin manifiesto guardado no se lanza (reinstalar con `sps -S <id>`). Las bibliote
 
 ## Permisos que concede hoy
 
-`network`, `display` (socket Wayland), `gpu` (`/dev/dri`), `audio`, `hardware-info` (solo lectura: CPU, modelo del device tree, DMI, pantallas, baterías y controladoras de pantalla PCI; resuelve los enlaces de `/sys/class` en cada lanzamiento porque Landlock concede por el inodo real, y no abre `/sys` entero ni los datos de red). Reservados y **no concedidos** todavía:
+`network`, `display` (socket Wayland), `gpu` (`/dev/dri`), `audio`, `package-list` (solo lectura de `/var/lib/sps/manifests`: qué paquetes hay instalados y sus manifiestos; no abre el resto de `/var/lib/sps` ni la caché), `hardware-info` (solo lectura: CPU, modelo del device tree, DMI, pantallas, baterías y controladoras de pantalla PCI; resuelve los enlaces de `/sys/class` en cada lanzamiento porque Landlock concede por el inodo real, y no abre `/sys` entero ni los datos de red). Reservados y **no concedidos** todavía:
 `camera`, `microphone`, `storage`, `bluetooth`, `usb`. Cualquier otro nombre: aviso y no se concede.
 
 ## Códigos de salida
