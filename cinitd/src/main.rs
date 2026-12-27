@@ -184,7 +184,7 @@ fn launch_tty5_shell(session: Option<&users::User>) {
         .env("TERMINFO", "/usr/share/terminfo") // no depender de la ruta fijada al compilar ncurses
         .env("HOME", &home)
         .env("XDG_RUNTIME_DIR", &runtime) // sockets Wayland de PhanteonWM y sus clientes
-        .env("PATH", "/system/bin:/usr/bin")
+        .env("PATH", "/system/bin:/usr/bin:/usr/apps/bin")
         .stdin(i)
         .stdout(o)
         .stderr(e);
