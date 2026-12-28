@@ -359,3 +359,45 @@ echo \"dato=$(cat ${XDG_DATA_DIRS%%:*}/demo/logo.txt 2>/dev/null)\"\n\
     assert_eq!(o.get("dato").map(String::as_str), Some("DATO_DEL_PAQUETE"), "{o:?}");
     assert_eq!(o.get("escribe").map(String::as_str), Some("no"), "el paquete es de solo lectura: {o:?}");
 }
+
+#[test]
+fn storage_da_la_carpeta_personal_pero_oculta_los_datos_de_las_demas_apps() {
+    need_sandbox!();
+    let fx = Fx::new("storage");
+    let home = fx.home();
+    std::fs::create_dir_all(home.join("proyecto")).unwrap();
+    std::fs::write(home.join("nota.txt"), "NOTA").unwrap();
+    std::fs::create_dir_all(home.join(".var/capps/otra")).unwrap();
+    std::fs::write(home.join(".var/capps/otra/secreto"), "SECRETO_OTRA").unwrap();
+    let script = "#!/bin/sh\n\
+echo \"cwd=$(pwd)\"\n\
+echo \"home=$HOME\"\n\
+echo \"real=$COSMIC_USER_HOME\"\n\
+echo \"nota=$(cat $COSMIC_USER_HOME/nota.txt 2>/dev/null)\"\n\
+( echo hola > $COSMIC_USER_HOME/proyecto/nuevo.txt ) 2>/dev/null && echo escribe_home=yes || echo escribe_home=no\n\
+echo \"otra=$(cat $COSMIC_USER_HOME/.var/capps/otra/secreto 2>/dev/null)\"\n\
+echo \"apps=$(ls $COSMIC_USER_HOME/.var/capps 2>/dev/null | tr '\\n' ,)\"\n\
+( echo hi > $HOME/ok.txt ) 2>/dev/null && echo escribe_datos=yes || echo escribe_datos=no\n";
+    fx.install("con", "tool", r#""tool_class":"generic","declared_permissions":["storage"]"#, script);
+    fx.install("sin", "tool", r#""tool_class":"generic""#, script);
+
+    let o = fx.cmd("con").current_dir(home.join("proyecto")).env("SECRET_TOKEN", "abc").output().unwrap();
+    let con = kv(&o);
+    assert_eq!(con.get("cwd"), Some(&home.join("proyecto").display().to_string()), "arranca donde se invocó: {con:?}");
+    assert_eq!(con.get("nota").map(String::as_str), Some("NOTA"), "lee su ~: {con:?}");
+    assert_eq!(con.get("escribe_home").map(String::as_str), Some("yes"), "escribe en su ~: {con:?}");
+    assert_eq!(std::fs::read_to_string(home.join("proyecto/nuevo.txt")).unwrap().trim(), "hola", "el archivo existe de verdad fuera del sandbox");
+    assert_eq!(con.get("otra").map(String::as_str), Some(""), "NO ve los datos de otra app: {con:?}");
+    assert_eq!(con.get("apps").map(String::as_str), Some("con,"), "solo existe su propia carpeta: {con:?}");
+    assert_eq!(con.get("escribe_datos").map(String::as_str), Some("yes"), "su carpeta de datos sigue siendo suya: {con:?}");
+    assert!(home.join(".var/capps/con/ok.txt").exists(), "y es la real, no una copia");
+    assert!(home.join(".var/capps/otra/secreto").exists(), "fuera del sandbox nada se ha tocado");
+    assert_eq!(con.get("home"), Some(&home.join(".var/capps/con").display().to_string()), "HOME es su carpeta de datos: {con:?}");
+
+    // sin el permiso: ni ~ ni el directorio de invocación
+    let o = fx.cmd("sin").current_dir(home.join("proyecto")).output().unwrap();
+    let sin = kv(&o);
+    assert_eq!(sin.get("nota").map(String::as_str), Some(""), "{sin:?}");
+    assert_eq!(sin.get("escribe_home").map(String::as_str), Some("no"), "{sin:?}");
+    assert_eq!(sin.get("cwd"), Some(&home.join(".var/capps/sin").display().to_string()), "arranca en su carpeta de datos: {sin:?}");
+}

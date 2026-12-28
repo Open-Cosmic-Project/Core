@@ -29,10 +29,12 @@ pub enum Permission {
     HardwareInfo,
     /// Lee la lista de paquetes instalados (`/var/lib/sps/manifests`). Solo lectura.
     PackageList,
+    /// Lee y escribe en la carpeta personal del usuario, salvo los datos de las demás apps (`~/.var/capps/*`).
+    Storage,
 }
 
 /// Nombres reconocidos pero todavía sin implementar: no se conceden y se avisa.
-pub const RESERVED: [&str; 5] = ["camera", "microphone", "storage", "bluetooth", "usb"];
+pub const RESERVED: [&str; 4] = ["camera", "microphone", "bluetooth", "usb"];
 
 impl Permission {
     pub fn parse(s: &str) -> Option<Self> {
@@ -43,6 +45,7 @@ impl Permission {
             "audio" => Some(Self::Audio),
             "hardware-info" => Some(Self::HardwareInfo),
             "package-list" => Some(Self::PackageList),
+            "storage" => Some(Self::Storage),
             _ => None,
         }
     }
@@ -55,6 +58,7 @@ impl Permission {
             Self::Audio => "audio",
             Self::HardwareInfo => "hardware-info",
             Self::PackageList => "package-list",
+            Self::Storage => "storage",
         }
     }
 }

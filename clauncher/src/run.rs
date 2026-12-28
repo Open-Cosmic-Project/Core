@@ -57,7 +57,8 @@ fn host_from_process(home: Option<&Path>) -> Result<policy::Host> {
     if !home.is_absolute() {
         bail!("--home debe ser una ruta absoluta");
     }
-    Ok(policy::Host { home, vars, hw: policy::discover_hardware(Path::new("/sys")) })
+    let cwd = std::env::current_dir().ok();
+    Ok(policy::Host { home, vars, cwd, hw: policy::discover_hardware(Path::new("/sys")) })
 }
 
 fn load_policy(id: &str, opts: &Options) -> Result<(spec::LaunchSpec, policy::Policy)> {
@@ -84,6 +85,10 @@ pub fn explain(id: &str, opts: &Options) -> Result<String> {
     }
     o += &format!("red: {}\n", if pol.network { "la del sistema" } else { "namespace vacío y TCP denegado" });
     o += &format!("carpeta de datos: {}\n", pol.data_dir.display());
+    o += &format!("arranca en: {}\n", pol.start_dir.display());
+    if let Some(h) = &pol.storage_home {
+        o += &format!("storage: toda {} en lectura y escritura; los datos de las demás apps ({}/.var/capps/*) quedan ocultos\n", h.display(), h.display());
+    }
     for (title, list) in [("leer y ejecutar", &pol.exec_ro), ("solo leer", &pol.ro), ("leer y escribir", &pol.rw), ("dispositivos", &pol.dev)] {
         o += &format!("{title}:\n");
         for p in list {
@@ -265,7 +270,7 @@ fn wait_for(pid: i32) -> i32 {
 
 fn init_main(sp: &spec::LaunchSpec, pol: &policy::Policy, entry: &Path, args: &[OsString]) -> ! {
     unsafe { libc::prctl(libc::PR_SET_PDEATHSIG, libc::SIGKILL as libc::c_ulong, 0, 0, 0) };
-    if let Err(e) = prepare_mounts(&sp.id) {
+    if let Err(e) = prepare_mounts(&sp.id, pol) {
         die(&e.0);
     }
     install_forwarders();
@@ -296,11 +301,14 @@ fn init_main(sp: &spec::LaunchSpec, pol: &policy::Policy, entry: &Path, args: &[
     }
 }
 
-fn prepare_mounts(id: &str) -> Result<()> {
+fn prepare_mounts(id: &str, pol: &policy::Policy) -> Result<()> {
     // Que nada de lo que se monte aquí se propague al sistema.
     mnt("none", "/", None, libc::MS_REC | libc::MS_PRIVATE, None)?;
     mnt("proc", "/proc", Some("proc"), libc::MS_NOSUID | libc::MS_NODEV | libc::MS_NOEXEC, None)?;
     mnt("tmpfs", "/tmp", Some("tmpfs"), libc::MS_NOSUID | libc::MS_NODEV, Some("mode=1777,size=256m"))?;
+    if let Some(home) = &pol.storage_home {
+        hide_other_apps(home, &pol.data_dir, id)?;
+    }
     let name = format!("app-{id}");
     let n = &name.as_bytes()[..name.len().min(60)];
     if unsafe { libc::sethostname(n.as_ptr().cast(), n.len()) } < 0 {
@@ -309,12 +317,38 @@ fn prepare_mounts(id: &str) -> Result<()> {
     Ok(())
 }
 
+/// `storage` concede `~` entero, pero Landlock no puede excluir una subcarpeta de una carpeta concedida. Por eso, dentro
+/// del namespace de montaje, `~/.var/capps` se tapa con un tmpfs vacío y solo se vuelve a montar en él la carpeta de datos
+/// de ESTA app (el mismo inodo, así que la regla de escritura de Landlock sobre ella sigue valiendo). Las demás apps
+/// dejan de existir para este proceso. Si algo falla, el lanzamiento se aborta: nunca se concede `~` sin taparlas.
+fn hide_other_apps(home: &Path, data: &Path, id: &str) -> Result<()> {
+    let capps = home.join(".var/capps");
+    let tmp_hold = "/tmp/.clauncher-data";
+    std::fs::create_dir(tmp_hold).map_err(|e| Error(format!("no se pudo crear {tmp_hold}: {e}")))?;
+    let (d, c) = (data.to_string_lossy().into_owned(), capps.to_string_lossy().into_owned());
+    // 1) la carpeta de datos propia se guarda en un sitio que no se va a tapar
+    mnt(&d, tmp_hold, None, libc::MS_BIND, None)?;
+    // 2) tmpfs vacío sobre ~/.var/capps (las demás apps desaparecen)
+    mnt("tmpfs", &c, Some("tmpfs"), libc::MS_NOSUID | libc::MS_NODEV | libc::MS_NOEXEC, Some("mode=0700,size=1m"))?;
+    // 3) la propia vuelve a su sitio
+    let own = capps.join(id);
+    std::fs::create_dir(&own).map_err(|e| Error(format!("no se pudo crear {}: {e}", own.display())))?;
+    mnt(tmp_hold, &own.to_string_lossy(), None, libc::MS_BIND, None)?;
+    // 4) el punto de paso temporal se quita
+    let t = cstr(tmp_hold);
+    if unsafe { libc::umount2(t.as_ptr(), libc::MNT_DETACH) } < 0 {
+        return Err(os_err("umount del punto temporal"));
+    }
+    let _ = std::fs::remove_dir(tmp_hold);
+    Ok(())
+}
+
 // ---------------------------------------------------------------- el programa
 
 fn worker_main(pol: &policy::Policy, entry: &Path, args: &[OsString]) -> ! {
     unsafe { libc::umask(0o077) };
-    if let Err(e) = std::env::set_current_dir(&pol.data_dir) {
-        die(&format!("no se pudo entrar a {}: {e}", pol.data_dir.display()));
+    if let Err(e) = std::env::set_current_dir(&pol.start_dir) {
+        die(&format!("no se pudo entrar a {}: {e}", pol.start_dir.display()));
     }
     if let Err(e) = confine(pol) {
         die(&e.0);

@@ -10,6 +10,8 @@ use std::path::{Path, PathBuf};
 pub struct Host {
     pub home: PathBuf,
     pub vars: BTreeMap<String, String>,
+    /// Carpeta desde la que se invocó (la de la terminal). Solo se conserva con `storage`.
+    pub cwd: Option<PathBuf>,
     /// Carpetas reales de sysfs que `hardware-info` abre (ver `discover_hardware`). Vacío si no hay.
     pub hw: Vec<PathBuf>,
 }
@@ -31,6 +33,10 @@ pub struct Policy {
     /// Dispositivos: lectura, escritura e ioctl.
     pub dev: Vec<PathBuf>,
     pub data_dir: PathBuf,
+    /// Carpeta donde arranca el programa: la de datos, o (con `storage`) la desde la que se invocó si está en `~`.
+    pub start_dir: PathBuf,
+    /// Con `storage`: carpeta personal completa; dentro del sandbox se ocultan los datos de las demás apps.
+    pub storage_home: Option<PathBuf>,
     pub network: bool,
     pub env: Vec<(String, String)>,
 }
@@ -99,7 +105,12 @@ pub fn data_dir(home: &Path, id: &str) -> PathBuf {
 
 pub fn build(spec: &LaunchSpec, root: &Path, host: &Host) -> Policy {
     let data = data_dir(&host.home, &spec.id);
-    let mut pol = Policy { data_dir: data.clone(), network: spec.permissions.contains(&Permission::Network), ..Policy::default() };
+    let mut pol = Policy {
+        data_dir: data.clone(),
+        start_dir: data.clone(),
+        network: spec.permissions.contains(&Permission::Network),
+        ..Policy::default()
+    };
 
     // Código del sistema y del propio paquete. `/usr/apps` entero NO se concede: una app no lee a las demás.
     pol.exec_ro.extend(
@@ -155,6 +166,19 @@ pub fn build(spec: &LaunchSpec, root: &Path, host: &Host) -> Policy {
                 // Solo la carpeta de manifiestos verificados (uno por paquete instalado). Nada más de `/var/lib/sps`.
                 pol.ro.push(root.join("var/lib/sps/manifests"));
             }
+            Permission::Storage => {
+                // Toda la carpeta personal en lectura y escritura. Landlock no sabe excluir una subcarpeta de una
+                // concedida, así que los datos de las demás apps (`~/.var/capps/*`) se ocultan en el namespace de
+                // montaje al lanzar (ver `run::hide_other_apps`); aquí solo se marca.
+                pol.rw.push(host.home.clone());
+                pol.storage_home = Some(host.home.clone());
+                // El programa arranca donde el usuario lo invocó si eso está dentro de `~` y no es la zona de apps.
+                if let Some(cwd) = &host.cwd {
+                    if cwd.starts_with(&host.home) && !cwd.starts_with(host.home.join(".var/capps")) {
+                        pol.start_dir = cwd.clone();
+                    }
+                }
+            }
             Permission::Audio => {
                 if let Some(x) = &xdg {
                     pol.rw.push(x.join("pipewire-0"));
@@ -185,6 +209,11 @@ pub fn build(spec: &LaunchSpec, root: &Path, host: &Host) -> Policy {
     env.insert("XDG_CONFIG_DIRS".into(), format!("{inst}/etc/xdg"));
     env.insert("XDG_DATA_DIRS".into(), format!("{inst}/share:/usr/share"));
     env.insert("TMPDIR".into(), "/tmp".into());
+    if pol.storage_home.is_some() {
+        // HOME sigue siendo la carpeta de datos de la tool (su configuración no se mezcla con la tuya);
+        // la real se anuncia aparte para quien la necesite.
+        env.insert("COSMIC_USER_HOME".into(), host.home.to_string_lossy().into_owned());
+    }
     env.insert("COSMIC_APP_ID".into(), spec.id.clone());
     env.insert("COSMIC_APP_CLASS".into(), spec.class.clone());
     env.insert("COSMIC_APP_KIND".into(), if spec.kind == Kind::App { "app" } else { "tool" }.into());
@@ -224,7 +253,7 @@ mod tests {
         ] {
             vars.insert(k.into(), v.into());
         }
-        Host { home: "/home/u".into(), vars, hw: vec![] }
+        Host { home: "/home/u".into(), vars, cwd: None, hw: vec![] }
     }
 
     fn has(v: &[PathBuf], s: &str) -> bool {
@@ -321,6 +350,32 @@ mod tests {
         assert!(sin.ro.iter().all(|r| !r.starts_with("/var")), "sin el permiso no se ve /var: {:?}", sin.ro);
         let raiz = build(&spec_with(r#"["package-list"]"#, "tool"), Path::new("/mnt/img"), &host());
         assert!(raiz.ro.contains(&PathBuf::from("/mnt/img/var/lib/sps/manifests")), "respeta --root: {:?}", raiz.ro);
+    }
+
+    #[test]
+    fn storage_abre_la_carpeta_personal_y_arranca_donde_se_invoco() {
+        let mut h = host();
+        h.cwd = Some("/home/u/Dev/proyecto".into());
+        let pol = build(&spec_with(r#"["storage"]"#, "tool"), Path::new("/"), &h);
+        assert!(has(&pol.rw, "/home/u"), "{:?}", pol.rw);
+        assert_eq!(pol.storage_home.as_deref(), Some(Path::new("/home/u")));
+        assert_eq!(pol.start_dir, Path::new("/home/u/Dev/proyecto"));
+        let env: BTreeMap<_, _> = pol.env.iter().cloned().collect();
+        assert_eq!(env["COSMIC_USER_HOME"], "/home/u");
+        assert_eq!(env["HOME"], "/home/u/.var/capps/demo", "HOME sigue siendo la carpeta de datos de la tool");
+        assert!(!pol.network, "no implica red");
+        // fuera de ~, en la zona de apps o en una carpeta hermana: arranca en su carpeta de datos
+        for cwd in ["/usr/share", "/home/u/.var/capps/otra", "/home/ux", "/"] {
+            let mut h = host();
+            h.cwd = Some(cwd.into());
+            let pol = build(&spec_with(r#"["storage"]"#, "tool"), Path::new("/"), &h);
+            assert_eq!(pol.start_dir, pol.data_dir, "cwd {cwd}");
+        }
+        // sin el permiso no se abre ~ ni se conserva el directorio de invocación
+        let sin = build(&spec_with("[]", "tool"), Path::new("/"), &h);
+        assert!(!has(&sin.rw, "/home/u") && sin.storage_home.is_none());
+        assert_eq!(sin.start_dir, sin.data_dir);
+        assert!(!sin.env.iter().any(|(k, _)| k == "COSMIC_USER_HOME"));
     }
 
     #[test]

@@ -30,8 +30,8 @@ Sin manifiesto guardado no se lanza (reinstalar con `sps -S <id>`). Las bibliote
 
 ## Permisos que concede hoy
 
-`network`, `display` (socket Wayland), `gpu` (`/dev/dri`), `audio`, `package-list` (solo lectura de `/var/lib/sps/manifests`: qué paquetes hay instalados y sus manifiestos; no abre el resto de `/var/lib/sps` ni la caché), `hardware-info` (solo lectura: CPU, modelo del device tree, DMI, pantallas, baterías y controladoras de pantalla PCI; resuelve los enlaces de `/sys/class` en cada lanzamiento porque Landlock concede por el inodo real, y no abre `/sys` entero ni los datos de red). Reservados y **no concedidos** todavía:
-`camera`, `microphone`, `storage`, `bluetooth`, `usb`. Cualquier otro nombre: aviso y no se concede.
+`network`, `display` (socket Wayland), `gpu` (`/dev/dri`), `audio`, `storage` (lectura y escritura en tu carpeta personal; arranca en la carpeta desde la que invocaste la tool si está dentro de `~`, y expone la real en `COSMIC_USER_HOME` mientras `HOME` sigue siendo su carpeta de datos. Landlock no puede excluir una subcarpeta de otra concedida, así que dentro del namespace de montaje `~/.var/capps` se tapa con un tmpfs vacío y solo se vuelve a montar en él la carpeta de datos de la propia app: las demás apps no existen para ella; si el montaje falla, el lanzamiento se aborta), `package-list` (solo lectura de `/var/lib/sps/manifests`: qué paquetes hay instalados y sus manifiestos; no abre el resto de `/var/lib/sps` ni la caché), `hardware-info` (solo lectura: CPU, modelo del device tree, DMI, pantallas, baterías y controladoras de pantalla PCI; resuelve los enlaces de `/sys/class` en cada lanzamiento porque Landlock concede por el inodo real, y no abre `/sys` entero ni los datos de red). Reservados y **no concedidos** todavía:
+`camera`, `microphone`, `bluetooth`, `usb`. Cualquier otro nombre: aviso y no se concede.
 
 ## Códigos de salida
 
