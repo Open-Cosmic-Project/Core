@@ -78,6 +78,9 @@ pub struct LaunchSpec {
     /// Ejecutable, relativo a `install_dir` (por omisión `bin/<id>`).
     pub entry: String,
     pub install_dir: PathBuf,
+    /// Bibliotecas (`usr/apps/libs/<id>`) que el paquete declara en `dependencies`. `parse` deja aquí solo las
+    /// directas; `load` las reemplaza por el cierre transitivo (dependencias primero) comprobando que estén instaladas.
+    pub libs: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -89,6 +92,8 @@ struct Raw {
     version: String,
     #[serde(default)]
     meta: BTreeMap<String, serde_json::Value>,
+    #[serde(default)]
+    dependencies: Vec<String>,
 }
 
 fn default_kind() -> String {
@@ -122,7 +127,77 @@ pub fn load(root: &Path, id: &str) -> Result<LaunchSpec> {
         ),
         Err(e) => bail!("no se pudo leer {}: {e}", p.display()),
     };
-    parse(root, id, &json)
+    let mut spec = parse(root, id, &json)?;
+    spec.libs = resolve_libs(root, id, &spec.libs)?;
+    Ok(spec)
+}
+
+/// Profundidad máxima del árbol de bibliotecas (el motor ya rechaza ciclos al instalar; esto es defensa en profundidad).
+const MAX_LIB_DEPTH: usize = 32;
+
+/// Nombre de cada dependencia (`libx>=1.2` -> `libx`). Las versiones las comprueba el motor al instalar; aquí solo
+/// importa QUÉ bibliotecas se exponen.
+fn dep_names(list: &[String]) -> Result<Vec<String>> {
+    if list.len() > 64 {
+        bail!("demasiadas dependencias ({})", list.len());
+    }
+    let mut out: Vec<String> = Vec::new();
+    for d in list {
+        let name = d.split(['>', '<', '=']).next().unwrap_or("");
+        if !valid_id(name) {
+            bail!("dependencia no válida en el manifiesto: {d:?}");
+        }
+        if !out.iter().any(|o| o == name) {
+            out.push(name.to_string());
+        }
+    }
+    Ok(out)
+}
+
+/// Cierre transitivo de las bibliotecas que necesita `id`, dependencias primero y sin repetidos. Falla (en vez de
+/// lanzar a medias) si falta una, si no es una biblioteca, si hay un ciclo o si el árbol es absurdamente hondo.
+pub fn resolve_libs(root: &Path, id: &str, direct: &[String]) -> Result<Vec<String>> {
+    fn visit(root: &Path, by: &str, name: &str, stack: &mut Vec<String>, out: &mut Vec<String>) -> Result<()> {
+        if out.iter().any(|o| o == name) {
+            return Ok(());
+        }
+        if stack.iter().any(|s| s == name) {
+            bail!("ciclo de bibliotecas: {} -> {name}", stack.join(" -> "));
+        }
+        if stack.len() >= MAX_LIB_DEPTH {
+            bail!("árbol de bibliotecas demasiado hondo ({})", stack.join(" -> "));
+        }
+        let p = manifest_path(root, name);
+        let json = match std::fs::read_to_string(&p) {
+            Ok(j) => j,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                bail!("{by} necesita la biblioteca {name}, que no está instalada (reinstala {by} con `sps -S {by}`)")
+            }
+            Err(e) => bail!("no se pudo leer {}: {e}", p.display()),
+        };
+        let raw: Raw = serde_json::from_str(&json).map_err(|e| crate::Error(format!("manifiesto de {name} ilegible: {e}")))?;
+        if raw.format != MANIFEST_FORMAT || raw.id != name {
+            bail!("el manifiesto de {name} no es válido");
+        }
+        if raw.package_kind != "library" {
+            bail!("{by} necesita {name}, pero {name} es de tipo {} y no una biblioteca", raw.package_kind);
+        }
+        if !root.join("usr/apps/libs").join(name).is_dir() {
+            bail!("la biblioteca {name} tiene manifiesto pero no su carpeta: reinstálala");
+        }
+        stack.push(name.to_string());
+        for d in dep_names(&raw.dependencies)? {
+            visit(root, name, &d, stack, out)?;
+        }
+        stack.pop();
+        out.push(name.to_string());
+        Ok(())
+    }
+    let mut out = Vec::new();
+    for d in direct {
+        visit(root, id, d, &mut vec![id.to_string()], &mut out)?;
+    }
+    Ok(out)
 }
 
 pub fn parse(root: &Path, id: &str, json: &str) -> Result<LaunchSpec> {
@@ -174,7 +249,8 @@ pub fn parse(root: &Path, id: &str, json: &str) -> Result<LaunchSpec> {
         Some(_) => bail!("entry debe ser un texto"),
     };
 
-    Ok(LaunchSpec { id: id.to_string(), kind, version: raw.version, class, permissions, pending, unknown, entry, install_dir })
+    let libs = dep_names(&raw.dependencies)?;
+    Ok(LaunchSpec { id: id.to_string(), kind, version: raw.version, class, permissions, pending, unknown, entry, install_dir, libs })
 }
 
 /// Acepta una lista JSON de textos o un texto separado por comas o espacios.
@@ -261,5 +337,15 @@ mod tests {
     fn sin_manifiesto_es_un_error_explicito() {
         let e = load(Path::new("/nada"), "demo").unwrap_err().0;
         assert!(e.contains("sps -S demo"), "{e}");
+    }
+
+    #[test]
+    fn dependencias_declaradas_quedan_como_nombres_sin_versiones() {
+        let j = r#"{"format":1,"id":"demo","package_kind":"app","version":"1","arch":"arm64","dependencies":["liba>=1.2","libb<3","libc","liba"],"files":[]}"#;
+        assert_eq!(parse(Path::new("/r"), "demo", j).unwrap().libs, ["liba", "libb", "libc"]);
+        for bad in [r#"["../x"]"#, r#"["A"]"#, r#"[">=1"]"#, r#"[""]"#] {
+            let j = format!(r#"{{"format":1,"id":"demo","version":"1","arch":"arm64","dependencies":{bad},"files":[]}}"#);
+            assert!(parse(Path::new("/r"), "demo", &j).is_err(), "{bad}");
+        }
     }
 }

@@ -119,7 +119,10 @@ pub fn build(spec: &LaunchSpec, root: &Path, host: &Host) -> Policy {
         ]
         .map(p),
     );
-    pol.exec_ro.push(root.join("usr/apps/libs"));
+    // Bibliotecas: solo las que el paquete declara (y las suyas, ver `spec::resolve_libs`), nunca `usr/apps/libs` entero.
+    for l in &spec.libs {
+        pol.exec_ro.push(root.join("usr/apps/libs").join(l));
+    }
     pol.exec_ro.push(spec.install_dir.clone());
 
     // Datos compartidos y configuración mínima.
@@ -209,6 +212,11 @@ pub fn build(spec: &LaunchSpec, root: &Path, host: &Host) -> Policy {
     env.insert("XDG_CONFIG_DIRS".into(), format!("{inst}/etc/xdg"));
     env.insert("XDG_DATA_DIRS".into(), format!("{inst}/share:/usr/share"));
     env.insert("TMPDIR".into(), "/tmp".into());
+    if !spec.libs.is_empty() {
+        // Se limpia `LD_*` del entorno del invocador; este es el único que se fija, y solo con las bibliotecas declaradas.
+        let dirs: Vec<String> = spec.libs.iter().map(|l| root.join("usr/apps/libs").join(l).join("lib").to_string_lossy().into_owned()).collect();
+        env.insert("LD_LIBRARY_PATH".into(), dirs.join(":"));
+    }
     if pol.storage_home.is_some() {
         // HOME sigue siendo la carpeta de datos de la tool (su configuración no se mezcla con la tuya);
         // la real se anuncia aparte para quien la necesite.
@@ -433,5 +441,20 @@ mod tests {
         let pol = build(&spec_with(r#"["display"]"#, "app"), Path::new("/"), &h);
         assert!(has(&pol.rw, "/run/user/1000/wayland-0"));
         assert!(!pol.rw.iter().any(|x| x.to_string_lossy().contains("..")));
+    }
+
+    #[test]
+    fn solo_se_exponen_las_bibliotecas_declaradas_y_ld_library_path_sale_de_ellas() {
+        let j = r#"{"format":1,"id":"demo","package_kind":"tool","version":"1","arch":"arm64","dependencies":["liba>=1.0","libb"],"files":[]}"#;
+        let sp = spec::parse(Path::new("/"), "demo", j).unwrap();
+        let pol = build(&sp, Path::new("/"), &host());
+        assert!(has(&pol.exec_ro, "/usr/apps/libs/liba") && has(&pol.exec_ro, "/usr/apps/libs/libb"), "{:?}", pol.exec_ro);
+        assert!(!has(&pol.exec_ro, "/usr/apps/libs"), "no se concede `usr/apps/libs` entero: {:?}", pol.exec_ro);
+        let env: BTreeMap<_, _> = pol.env.iter().cloned().collect();
+        assert_eq!(env["LD_LIBRARY_PATH"], "/usr/apps/libs/liba/lib:/usr/apps/libs/libb/lib", "el del invocador (/tmp) no cuenta");
+        // sin dependencias: ni carpeta de bibliotecas ni LD_LIBRARY_PATH
+        let sin = build(&spec_with("[]", "tool"), Path::new("/"), &host());
+        assert!(!sin.exec_ro.iter().any(|x| x.starts_with("/usr/apps/libs")), "{:?}", sin.exec_ro);
+        assert!(!sin.env.iter().any(|(k, _)| k == "LD_LIBRARY_PATH"));
     }
 }

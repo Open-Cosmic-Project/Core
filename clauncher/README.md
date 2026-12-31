@@ -15,6 +15,16 @@ Del manifiesto verificado que el motor de SPS guarda al instalar: `/var/lib/sps/
 (formato 1: `package_kind`, `meta.app_class` / `meta.tool_class`, `meta.declared_permissions`, `meta.entry`).
 Sin manifiesto guardado no se lanza (reinstalar con `sps -S <id>`). Las bibliotecas no se ejecutan.
 
+## Bibliotecas (v1.6)
+
+El programa solo ve las bibliotecas de `usr/apps/libs/<id>` que declara en `dependencies` del manifiesto (`libx`,
+`libx>=1.2`, `libx<2`; las versiones las comprueba el motor al instalar) más las que ellas declaran a su vez
+(cierre transitivo, dependencias primero). Cada una se concede en lectura y ejecución, y `LD_LIBRARY_PATH` se fija
+con sus carpetas `lib/` y nada más: el `LD_*` de quien invoca se descarta como siempre. `usr/apps/libs` entero ya no
+se concede. Si falta una biblioteca, no es de tipo `library`, hay un ciclo o no existe su carpeta, **no se lanza**.
+Convención del paquete: los `.so` van en `lib/` con el nombre exacto de su SONAME (`libx.so.1`), porque `.sps` no admite
+enlaces simbólicos. `clauncher explain <id>` muestra la lista.
+
 ## Qué se aplica (en este orden)
 
 1. Namespaces: usuario (si no es root), montaje, PID, IPC, UTS, cgroup y **red vacía salvo permiso `network`**.
@@ -40,7 +50,7 @@ El del programa; `128 + señal` si lo mató una señal; `125` error de clauncher
 
 ## Pendiente (siguientes rondas)
 
-seccomp por clase, cgroup por programa, SELinux, exposición de bibliotecas (`/usr/apps/libs`) a las apps,
+seccomp por clase, cgroup por programa, SELinux,
 permisos aceptados por el usuario (hoy se concede todo lo declarado), shim para tools en `PATH`.
 
 ## Pruebas

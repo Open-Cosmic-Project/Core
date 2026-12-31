@@ -83,6 +83,7 @@ pub fn explain(id: &str, opts: &Options) -> Result<String> {
     if !sp.unknown.is_empty() {
         o += &format!("permisos desconocidos (NO concedidos): {}\n", sp.unknown.join(", "));
     }
+    o += &format!("bibliotecas: {}\n", if sp.libs.is_empty() { "ninguna".into() } else { sp.libs.join(", ") });
     o += &format!("red: {}\n", if pol.network { "la del sistema" } else { "namespace vacío y TCP denegado" });
     o += &format!("carpeta de datos: {}\n", pol.data_dir.display());
     o += &format!("arranca en: {}\n", pol.start_dir.display());
